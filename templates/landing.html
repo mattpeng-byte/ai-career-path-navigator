@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣職涯平台 | 找工作、招好人才</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #0058d0;
+  --primary-dark: #0044a8;
+  --green: #16a34a;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --bg: #f8fafc;
+  --white: #ffffff;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,.08);
+}
+body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── NAV ── */
+.lnav {
+  background: var(--primary);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.lnav-brand {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.lnav-brand span { font-weight: 300; opacity: .8; font-size: 13px; margin-left: 4px; }
+.lnav-right { display: flex; gap: 12px; align-items: center; }
+.lnav-link {
+  color: rgba(255,255,255,.85);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background .15s;
+}
+.lnav-link:hover { background: rgba(255,255,255,.15); color: #fff; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #0044a8 0%, #0058d0 50%, #1d6fe0 100%);
+  padding: 72px 32px 80px;
+  text-align: center;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-inner { position: relative; max-width: 640px; margin: 0 auto; }
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 20px;
+  padding: 5px 16px;
+  font-size: 12px;
+  letter-spacing: .5px;
+  margin-bottom: 20px;
+}
+.hero h1 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+.hero p  { font-size: 16px; opacity: .85; line-height: 1.7; margin-bottom: 32px; }
+.hero-stats {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hstat {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  padding: 12px 20px;
+  text-align: center;
+}
+.hstat-n { font-size: 22px; font-weight: 700; display: block; }
+.hstat-l { font-size: 11px; opacity: .75; }
+
+/* ── ROLE SELECT ── */
+.role-section {
+  max-width: 860px;
+  margin: -40px auto 60px;
+  padding: 0 24px;
+  position: relative;
+  z-index: 10;
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 640px) { .role-grid { grid-template-columns: 1fr; } }
+
+.role-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 36px 28px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all .2s;
+}
+.role-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,88,208,.15); }
+.role-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 16px;
+}
+.role-icon.blue { background: #eff6ff; color: var(--primary); }
+.role-icon.green { background: #f0fdf4; color: var(--green); }
+.role-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.role-card p  { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+.role-features { list-style: none; text-align: left; margin-bottom: 24px; }
+.role-features li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--muted); padding: 4px 0;
+}
+.role-features i { color: var(--primary); font-size: 11px; flex-shrink: 0; }
+.role-btn-cta {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  font-family: inherit;
+}
+.role-btn-cta.blue  { background: var(--primary); color: #fff; }
+.role-btn-cta.blue:hover  { background: var(--primary-dark); }
+.role-btn-cta.green { background: var(--green); color: #fff; }
+.role-btn-cta.green:hover { background: #15803d; }
+
+/* ── FEATURES STRIP ── */
+.features-strip {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 24px;
+}
+.features-inner {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 24px;
+  text-align: center;
+}
+@media (max-width: 640px) { .features-inner { grid-template-columns: repeat(2,1fr); } }
+.feat-item i { font-size: 26px; color: var(--primary); margin-bottom: 8px; display: block; }
+.feat-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.feat-item span { font-size: 12px; color: var(--muted); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+.modal-overlay.hidden { display: none; }
+.modal-box {
+  background: var(--white);
+  border-radius: 16px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  overflow: hidden;
+}
+.modal-header {
+  background: var(--primary);
+  color: #fff;
+  padding: 20px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-header h3 { font-size: 17px; font-weight: 600; }
+.modal-close {
+  background: none; border: none; color: rgba(255,255,255,.8);
+  cursor: pointer; font-size: 18px; padding: 4px 8px; border-radius: 4px;
+  transition: color .15s;
+}
+.modal-close:hover { color: #fff; }
+.modal-body { padding: 24px; }
+
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 20px;
+}
+.auth-tab {
+  flex: 1; padding: 8px; border: none; background: none;
+  border-radius: 6px; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .15s; font-family: inherit;
+}
+.auth-tab.active { background: var(--white); box-shadow: 0 1px 4px rgba(0,0,0,.1); color: var(--primary); }
+
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px;
+}
+.form-group input {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; font-family: inherit;
+  transition: border-color .15s;
+  outline: none;
+}
+.form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,88,208,.1); }
+
+.submit-btn {
+  width: 100%; padding: 12px;
+  border: none; border-radius: 8px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+  font-family: inherit; color: #fff;
+  margin-top: 6px;
+}
+.submit-btn.blue  { background: var(--primary); }
+.submit-btn.blue:hover  { background: var(--primary-dark); }
+.submit-btn.green { background: var(--green); }
+.submit-btn.green:hover { background: #15803d; }
+
+.auth-error {
+  background: #fef2f2; border: 1px solid #fecaca;
+  color: #dc2626; border-radius: 8px; padding: 10px 12px;
+  font-size: 13px; margin-bottom: 14px;
+  display: none;
+}
+.auth-error.show { display: block; }
+
+.role-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #eff6ff; color: var(--primary);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 12px; font-weight: 600;
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<nav class="lnav">
+  <a class="lnav-brand" href="#">
+    <i class="fa-solid fa-briefcase"></i> 台灣職涯平台
+    <span>TalentHub TW</span>
+  </a>
+  <div class="lnav-right">
+    <a class="lnav-link" href="/login/seeker"><i class="fa-solid fa-user"></i> 求職者登入</a>
+    <a class="lnav-link" href="/login/company"><i class="fa-solid fa-building"></i> 企業登入</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><i class="fa-solid fa-bolt"></i> AI 驅動 × 大數據職業趨勢 × 即時媒合</div>
+    <h1>找到最適合你的<br>職涯方向</h1>
+    <p>整合 AI 職涯分析、即時職缺媒合、大數據趨勢洞察<br>讓求職者與企業更精準的連結</p>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-n">10,000+</span><span class="hstat-l">職缺數量</span></div>
+      <div class="hstat"><span class="hstat-n">500+</span><span class="hstat-l">合作企業</span></div>
+      <div class="hstat"><span class="hstat-n">95%</span><span class="hstat-l">媒合滿意度</span></div>
+      <div class="hstat"><span class="hstat-n">AI</span><span class="hstat-l">職涯分析</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="role-section">
+  <div class="role-grid">
+    <!-- Seeker -->
+    <div class="role-card" onclick="window.location.href='/login/seeker'">
+      <div class="role-icon blue"><i class="fa-solid fa-user-tie"></i></div>
+      <h2>我是求職者</h2>
+      <p>探索職涯機會，獲得 AI 個人化分析與即時職缺推薦</p>
+      <ul class="role-features">
+        <li><i class="fa-solid fa-check"></i> 瀏覽數千筆最新職缺</li>
+        <li><i class="fa-solid fa-check"></i> AI 職涯路徑分析</li>
+        <li><i class="fa-solid fa-check"></i> 直接與企業即時溝通</li>
+        <li><i class="fa-solid fa-check"></i> 大數據職業趨勢洞察</li>
+        <li><i class="fa-solid fa-check"></i> 追蹤應徵進度</li>
+      </ul>
+      <button class="role-btn-cta blue" onclick="event.stopPropagation(); window.location.href='/login/seeker'">求職者登入 / 註冊</button>
+    </div>
+    <!-- Company -->
+    <div class="role-card" onclick="window.location.href='/login/company'">
+      <div class="role-icon green"><i class="fa-solid fa-building-user"></i></div>
+      <h2>我是企業主</h2>
+      <p>發布職缺、管理應徵者，用 AI 數據找到最合適的人才</p>
+      <ul class="role-features">
+        <li><i class="fa-solid fa-check"></i> 快速上架職缺</li>
+        <li><i class="fa-solid fa-check"></i> 查看求職者完整資料</li>
+        <li><i class="fa-solid fa-check"></i> 與求職者即時通訊</li>
+        <li><i class="fa-solid fa-check"></i> 應徵流程管理</li>
+        <li><i class="fa-solid fa-check"></i> 市場薪資趨勢分析</li>
+      </ul>
+      <button class="role-btn-cta green" onclick="event.stopPropagation(); window.location.href='/login/company'">企業登入 / 註冊</button>
+    </div>
+  </div>
+</section>
+
+<section class="features-strip">
+  <div class="features-inner">
+    <div class="feat-item">
+      <i class="fa-solid fa-brain"></i>
+      <strong>AI 職涯分析</strong>
+      <span>個人化職業路徑推薦</span>
+    </div>
+    <div class="feat-item">
+      <i class="fa-solid fa-chart-line"></i>
+      <strong>大數據趨勢</strong>
+      <span>即時市場需求洞察</span>
+    </div>
+    <div class="feat-item">
+      <i class="fa-solid fa-comments"></i>
+      <strong>即時通訊</strong>
+      <span>求職者與企業直接對話</span>
+    </div>
+    <div class="feat-item">
+      <i class="fa-solid fa-shield-halved"></i>
+      <strong>安全可靠</strong>
+      <span>資料本地端儲存</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Auth Modal ── -->
+<div id="modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header" id="modal-header">
+      <h3 id="modal-title">求職者登入</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="role-badge" id="role-badge">
+        <i class="fa-solid fa-user"></i> <span id="role-badge-text">求職者</span>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">登入</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">註冊</button>
+      </div>
+      <div id="auth-error" class="auth-error"></div>
+
+      <!-- Login form -->
+      <div id="form-login">
+        <div class="form-group">
+          <label>信箱</label>
+          <input type="email" id="login-email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>密碼</label>
+          <input type="password" id="login-password" placeholder="••••••••">
+        </div>
+        <button class="submit-btn blue" id="login-btn" onclick="doLogin()">
+          <i class="fa-solid fa-right-to-bracket"></i> 登入
+        </button>
+      </div>
+
+      <!-- Register form -->
+      <div id="form-register" style="display:none">
+        <div class="form-group">
+          <label id="reg-name-label">姓名</label>
+          <input type="text" id="reg-name" placeholder="你的姓名或公司名稱">
+        </div>
+        <div class="form-group">
+          <label>信箱</label>
+          <input type="email" id="reg-email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>密碼</label>
+          <input type="password" id="reg-password" placeholder="至少 6 個字元">
+        </div>
+        <button class="submit-btn blue" id="register-btn" onclick="doRegister()">
+          <i class="fa-solid fa-user-plus"></i> 建立帳號
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRole = 'seeker';
+
+function openModal(role) {
+  currentRole = role;
+  const isCompany = role === 'company';
+  document.getElementById('modal-title').textContent = isCompany ? '企業帳號' : '求職者帳號';
+  document.getElementById('role-badge-text').textContent = isCompany ? '企業主' : '求職者';
+  document.getElementById('role-badge').querySelector('i').className = isCompany ? 'fa-solid fa-building' : 'fa-solid fa-user';
+  const btn = document.getElementById('login-btn');
+  const rbtn = document.getElementById('register-btn');
+  if (isCompany) {
+    btn.className = 'submit-btn green';
+    rbtn.className = 'submit-btn green';
+    document.getElementById('reg-name-label').textContent = '公司名稱';
+  } else {
+    btn.className = 'submit-btn blue';
+    rbtn.className = 'submit-btn blue';
+    document.getElementById('reg-name-label').textContent = '姓名';
+  }
+  document.getElementById('modal').classList.remove('hidden');
+  clearError();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? '' : 'none';
+  clearError();
+}
+
+function showError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearError() {
+  document.getElementById('auth-error').classList.remove('show');
+}
+
+async function doLogin() {
+  clearError();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) { showError('請填寫信箱和密碼'); return; }
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError(data.error || '登入失敗'); return; }
+    window.location.href = data.role === 'company' ? '/company' : '/seeker';
+  } catch (e) {
+    showError('網路錯誤，請稍後再試');
+  }
+}
+
+async function doRegister() {
+  clearError();
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!name || !email || !password) { showError('請填寫所有欄位'); return; }
+  if (password.length < 6) { showError('密碼至少需要 6 個字元'); return; }
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, role: currentRole })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError(data.error || '註冊失敗'); return; }
+    window.location.href = data.role === 'company' ? '/company' : '/seeker';
+  } catch (e) {
+    showError('網路錯誤，請稍後再試');
+  }
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('modal').classList.contains('hidden')) {
+    if (document.getElementById('form-login').style.display !== 'none') doLogin();
+    else doRegister();
+  }
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+</script>
+</body>
+</html>

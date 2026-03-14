@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 職業路徑導航 | 台灣職涯平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ══ TOP NAV ═══════════════════════════════════════════════════════════════ -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a class="nav-brand" href="/"><i class="fa-solid fa-briefcase"></i> 台灣職涯平台</a>
+    <div class="top-nav-links">
+      <a class="tnav-link active" id="tnav-jobs"     onclick="switchMainTab('jobs',this)"><i class="fa-solid fa-magnifying-glass"></i> 找工作</a>
+      <a class="tnav-link"        id="tnav-ai"       onclick="switchMainTab('ai',this)"><i class="fa-solid fa-brain"></i> AI 職涯分析</a>
+      <a class="tnav-link"        id="tnav-myapps"   onclick="switchMainTab('myapps',this)"><i class="fa-solid fa-file-lines"></i> 我的應徵</a>
+      <a class="tnav-link"        id="tnav-messages" onclick="switchMainTab('messages',this)">
+        <i class="fa-solid fa-comments"></i> 訊息
+        <span class="tnav-badge" id="tnav-msg-badge" style="display:none">0</span>
+      </a>
+      <a class="tnav-link"        id="tnav-trends"   onclick="switchMainTab('trends',this)"><i class="fa-solid fa-chart-line"></i> 職業趨勢</a>
+    </div>
+    <div class="top-nav-user" id="nav-user-area">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN SECTIONS ══════════════════════════════════════════════════════════ -->
+
+<!-- ── JOBS BOARD ── -->
+<div id="main-jobs" class="main-section active">
+  <div class="jobs-hero">
+    <div class="container">
+      <h2>探索最新職缺</h2>
+      <p>從台灣頂尖企業找到最適合你的工作機會</p>
+      <div class="job-search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="job-search-input" placeholder="搜尋職位名稱、公司、技能..." oninput="filterJobs()">
+      </div>
+    </div>
+  </div>
+  <div class="container jobs-container">
+    <div class="jobs-filters">
+      <select id="filter-location" onchange="filterJobs()">
+        <option value="">所有地點</option>
+        <option>台北市</option><option>新北市</option><option>桃園市</option>
+        <option>台中市</option><option>台南市</option><option>高雄市</option>
+        <option>新竹市</option><option>遠端</option>
+      </select>
+      <select id="filter-type" onchange="filterJobs()">
+        <option value="">所有性質</option>
+        <option value="full-time">全職</option>
+        <option value="part-time">兼職</option>
+        <option value="contract">約聘</option>
+        <option value="intern">實習</option>
+      </select>
+    </div>
+    <div id="jobs-list" class="jobs-list">
+      <div class="section-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> 載入職缺中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI ANALYSIS (existing) ── -->
+<div id="main-ai" class="main-section">
+
+  <!-- HERO -->
+  <section id="sec-hero" class="section active">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+      <div class="hero-badge"><i class="fa-solid fa-bolt"></i> 台灣首創 統計因素權重 × AI 動態預測</div>
+      <h1 class="hero-title">AI 職業路徑導航</h1>
+      <p class="hero-sub">整合 NLP 技能分析、勞動市場統計、股市趨勢預測與國際技能比較<br>生成最適合你的職涯推薦、學習路徑與轉職策略</p>
+      <div class="hero-stats">
+        <div class="stat-pill"><span class="stat-n">95%</span><span class="stat-l">薪資重要性</span></div>
+        <div class="stat-pill"><span class="stat-n">81%</span><span class="stat-l">工作生活平衡</span></div>
+        <div class="stat-pill"><span class="stat-n">76%</span><span class="stat-l">職業發展</span></div>
+        <div class="stat-pill"><span class="stat-n">+28%</span><span class="stat-l">決策準確率</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="goStep('mode')">
+        <i class="fa-solid fa-rocket"></i> 開始職涯分析
+      </button>
+      <div class="hero-features">
+        <div class="feat"><i class="fa-solid fa-chart-line"></i><span>股市趨勢推論</span></div>
+        <div class="feat"><i class="fa-solid fa-globe"></i><span>國際技能比較</span></div>
+        <div class="feat"><i class="fa-solid fa-brain"></i><span>AI 深度分析</span></div>
+        <div class="feat"><i class="fa-solid fa-shield-halved"></i><span>純軟體分析</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE -->
+  <section id="sec-mode" class="section">
+    <div class="container">
+      <div class="step-header">
+        <div class="step-badge">步驟 1 / 2</div>
+        <h2>選擇你的模式</h2>
+        <p>根據你目前的狀況選擇最適合的分析模式</p>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" id="card-switcher" onclick="selectMode('switcher')">
+          <div class="mode-icon bg-blue"><i class="fa-solid fa-arrows-rotate"></i></div>
+          <h3>跳槽者模式</h3>
+          <p>目前在職，尋求更好的機會</p>
+          <ul class="mode-list">
+            <li><i class="fa-solid fa-check"></i> 薪資最大化策略</li>
+            <li><i class="fa-solid fa-check"></i> 工作生活平衡優化</li>
+            <li><i class="fa-solid fa-check"></i> 無縫接軌轉職規劃</li>
+            <li><i class="fa-solid fa-check"></i> 談薪技巧與市場行情</li>
+          </ul>
+          <div class="mode-select-badge">選擇</div>
+        </div>
+        <div class="mode-card" id="card-unemployed" onclick="selectMode('unemployed')">
+          <div class="mode-icon bg-green"><i class="fa-solid fa-seedling"></i></div>
+          <h3>待業者模式</h3>
+          <p>待業中或職場新鮮人</p>
+          <ul class="mode-list">
+            <li><i class="fa-solid fa-check"></i> 快速入職路徑</li>
+            <li><i class="fa-solid fa-check"></i> 基礎技能建構計劃</li>
+            <li><i class="fa-solid fa-check"></i> 台灣市場需求優先</li>
+            <li><i class="fa-solid fa-check"></i> 免費資源推薦</li>
+          </ul>
+          <div class="mode-select-badge">選擇</div>
+        </div>
+      </div>
+      <div class="urgency-block">
+        <h3><i class="fa-solid fa-gauge-high"></i> 求職迫切度</h3>
+        <div class="urgency-toggle-row">
+          <div class="urgency-opt" id="urg-yes" onclick="selectUrgency(true)">
+            <i class="fa-solid fa-fire"></i><span>迫切尋找</span><small>優先穩定、快速入職</small>
+          </div>
+          <div class="toggle-switch" onclick="toggleUrgency()">
+            <div class="toggle-knob" id="toggle-knob"></div>
+          </div>
+          <div class="urgency-opt" id="urg-no" onclick="selectUrgency(false)">
+            <i class="fa-solid fa-seedling"></i><span>慢慢找</span><small>探索長期發展機會</small>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-outline" onclick="goStep('hero')"><i class="fa-solid fa-arrow-left"></i> 返回</button>
+        <button class="btn btn-primary" id="btn-next-mode" onclick="goStep('profile')" disabled>
+          下一步 <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="sec-profile" class="section">
+    <div class="container">
+      <div class="step-header">
+        <div class="step-badge">步驟 2 / 2</div>
+        <h2>填寫你的個人資料</h2>
+        <p>越詳細的資料，AI 分析越精準</p>
+      </div>
+      <form id="profile-form" class="profile-form" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fa-solid fa-briefcase"></i> 目前職位 / 背景</label>
+            <input type="text" id="f-current" placeholder="例：前端工程師、行銷專員、應屆畢業生">
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-bullseye"></i> 目標職位 / 興趣領域</label>
+            <input type="text" id="f-target" placeholder="例：AI工程師、產品經理、資料科學家">
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-tags"></i> 技能清單 <span class="form-tip">（用逗號分隔）</span></label>
+          <textarea id="f-skills" rows="3" placeholder="例：Python, React, SQL, 專案管理, Figma, 英文溝通, AWS..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fa-solid fa-graduation-cap"></i> 教育程度</label>
+            <select id="f-edu">
+              <option value="">請選擇</option>
+              <option>高中/高職</option><option>專科/大學（理工）</option>
+              <option>專科/大學（商管）</option><option>專科/大學（人文社科）</option>
+              <option>碩士（理工）</option><option>碩士（商管）</option><option>博士</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-clock"></i> 工作年資（年）</label>
+            <input type="number" id="f-years" min="0" max="40" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-dollar-sign"></i> 期望月薪（NT$）</label>
+            <input type="number" id="f-salary" min="0" step="5000" placeholder="60000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-comment"></i> 其他補充 <span class="form-tip">（可選）</span></label>
+          <textarea id="f-extra" rows="2" placeholder="例：希望遠端工作、對 AI 領域感興趣、目前在自學 Python..."></textarea>
+        </div>
+      </form>
+      <div class="step-nav">
+        <button class="btn btn-outline" onclick="goStep('mode')"><i class="fa-solid fa-arrow-left"></i> 返回</button>
+        <button class="btn btn-primary btn-lg" onclick="startAnalysis()">
+          <i class="fa-solid fa-brain"></i> 開始 AI 分析
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="sec-loading" class="section">
+    <div class="container loading-container">
+      <div class="ai-orb">
+        <div class="orb-ring r1"></div><div class="orb-ring r2"></div><div class="orb-ring r3"></div>
+        <i class="fa-solid fa-brain orb-icon"></i>
+      </div>
+      <h2 class="loading-title">AI 正在分析中</h2>
+      <div class="loading-steps">
+        <div class="ls" id="ls-0"><i class="fa-solid fa-circle-check"></i> 解析技能與背景</div>
+        <div class="ls" id="ls-1"><i class="fa-solid fa-circle-notch fa-spin"></i> 計算因素權重分數</div>
+        <div class="ls" id="ls-2"><i class="fa-regular fa-circle"></i> 匹配台灣市場職位</div>
+        <div class="ls" id="ls-3"><i class="fa-regular fa-circle"></i> 生成個人化學習路徑</div>
+        <div class="ls" id="ls-4"><i class="fa-regular fa-circle"></i> 整合股市趨勢分析</div>
+        <div class="ls" id="ls-5"><i class="fa-regular fa-circle"></i> 完成職涯規劃報告</div>
+      </div>
+      <div class="loading-bar-track"><div class="loading-bar-fill" id="loading-bar"></div></div>
+      <p class="loading-sub" id="loading-status">正在與 AI 模型通訊...</p>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="sec-results" class="section">
+    <div class="results-header">
+      <div class="container">
+        <div class="results-title-row">
+          <h2><i class="fa-solid fa-chart-bar"></i> 你的職涯分析報告</h2>
+          <button class="btn btn-outline btn-sm" onclick="goStep('hero')">
+            <i class="fa-solid fa-redo"></i> 重新分析
+          </button>
+        </div>
+        <nav class="result-tabs">
+          <button class="rtab active" data-tab="recommendations" onclick="switchTab('recommendations',this)"><i class="fa-solid fa-star"></i> 職涯推薦</button>
+          <button class="rtab" data-tab="learning" onclick="switchTab('learning',this)"><i class="fa-solid fa-graduation-cap"></i> 學習路徑</button>
+          <button class="rtab" data-tab="market" onclick="switchTab('market',this)"><i class="fa-solid fa-chart-line"></i> 市場趨勢</button>
+          <button class="rtab" data-tab="intl" onclick="switchTab('intl',this)"><i class="fa-solid fa-globe"></i> 國際比較</button>
+          <button class="rtab" data-tab="action" onclick="switchTab('action',this)"><i class="fa-solid fa-list-check"></i> 行動計劃</button>
+        </nav>
+      </div>
+    </div>
+    <div class="container result-body">
+      <div id="tab-recommendations" class="tab-content active">
+        <div id="rec-cards" class="rec-grid"></div>
+        <div class="two-col-grid mt-24">
+          <div class="card" id="strategy-card">
+            <h3 class="card-title"><i class="fa-solid fa-route"></i> 轉職策略</h3>
+            <p id="strategy-text" class="prose"></p>
+            <div class="mt-16"><h4 class="subsection-title"><i class="fa-solid fa-lightbulb"></i> AI 趨勢洞察</h4><p id="trend-text" class="prose text-muted"></p></div>
+            <div class="mt-16"><h4 class="subsection-title"><i class="fa-solid fa-map-pin"></i> 台灣市場分析</h4><p id="market-text" class="prose text-muted"></p></div>
+          </div>
+          <div class="card" id="risk-card">
+            <h3 class="card-title"><i class="fa-solid fa-shield"></i> 風險評估</h3>
+            <div id="risk-content"></div>
+          </div>
+        </div>
+      </div>
+      <div id="tab-learning" class="tab-content"><div id="learning-timeline" class="timeline"></div></div>
+      <div id="tab-market" class="tab-content">
+        <div class="card mb-24">
+          <h3 class="card-title"><i class="fa-solid fa-chart-area"></i> 台灣科技產業指數走勢 (2024–2025)</h3>
+          <canvas id="trend-chart" height="120"></canvas>
+        </div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 class="card-title"><i class="fa-solid fa-fire"></i> 高成長產業</h3>
+            <div id="hot-sectors"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title"><i class="fa-solid fa-comment-dots"></i> 市場情緒</h3>
+            <p id="market-sentiment" class="prose"></p>
+          </div>
+        </div>
+        <h3 class="section-label mt-24"><i class="fa-solid fa-building"></i> 個股訊號 × 職缺熱度</h3>
+        <div id="stock-grid" class="stock-grid"></div>
+      </div>
+      <div id="tab-intl" class="tab-content">
+        <div class="intl-role-selector">
+          <label>選擇職位比較：</label>
+          <div id="role-btns" class="role-btn-group"></div>
+        </div>
+        <div id="intl-content"></div>
+      </div>
+      <div id="tab-action" class="tab-content"><div id="action-plan"></div></div>
+    </div>
+  </section>
+
+</div><!-- /main-ai -->
+
+<!-- ── MY APPLICATIONS ── -->
+<div id="main-myapps" class="main-section">
+  <div class="container" style="padding-top:32px">
+    <div class="section-page-header">
+      <h2><i class="fa-solid fa-file-lines"></i> 我的應徵記錄</h2>
+    </div>
+    <div id="myapps-list">
+      <div class="section-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> 載入中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MESSAGES ── -->
+<div id="main-messages" class="main-section">
+  <div class="container" style="padding-top:32px">
+    <div class="section-page-header"><h2><i class="fa-solid fa-comments"></i> 訊息</h2></div>
+    <div class="seeker-chat-layout">
+      <div class="seeker-conv-sidebar">
+        <div class="conv-search-bar">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="搜尋..." id="s-conv-search" oninput="filterSeekerConvos()">
+        </div>
+        <div id="s-conv-list" class="s-conv-list">
+          <div class="s-empty-msg"><i class="fa-solid fa-comments"></i><p>尚無訊息</p></div>
+        </div>
+      </div>
+      <div class="seeker-chat-main" id="seeker-chat-main">
+        <div class="seeker-chat-empty">
+          <i class="fa-solid fa-comments fa-3x"></i>
+          <p>選擇一個對話開始聊天</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CAREER TRENDS ── -->
+<div id="main-trends" class="main-section">
+  <div class="container" style="padding-top:32px">
+    <div class="section-page-header">
+      <h2><i class="fa-solid fa-chart-line"></i> 職業趨勢 <span class="trend-badge">大數據</span></h2>
+    </div>
+    <div id="s-trend-cards" class="s-trend-grid"></div>
+    <div class="s-card mt-24">
+      <div class="s-card-header"><h3>技能需求熱度</h3></div>
+      <div id="s-skill-demand" class="s-skill-demand-grid"></div>
+    </div>
+    <div class="s-card mt-24">
+      <div class="s-card-header"><h3><i class="fa-solid fa-chart-area"></i> 科技產業指數走勢</h3></div>
+      <canvas id="seeker-trend-chart" height="120" style="padding:16px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── JOB DETAIL MODAL ── -->
+<div id="job-detail-modal" class="modal-overlay hidden">
+  <div class="modal-box job-modal-box">
+    <div class="modal-header" id="job-modal-header">
+      <h3 id="job-modal-title">職缺詳情</h3>
+      <button class="modal-close" onclick="closeJobDetailModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="job-modal-body"></div>
+  </div>
+</div>
+
+<!-- ── APPLY MODAL ── -->
+<div id="apply-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header" style="background:#0058d0">
+      <h3>應徵職缺</h3>
+      <button class="modal-close" onclick="document.getElementById('apply-modal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="apply-job-id">
+      <p style="font-size:14px;margin-bottom:16px;color:#64748b">應徵：<strong id="apply-job-title"></strong></p>
+      <div class="form-group-s">
+        <label>自我推薦（選填）</label>
+        <textarea id="apply-cover" rows="4" placeholder="簡單介紹自己，或說明為什麼想應徵這份工作..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="s-btn-outline" onclick="document.getElementById('apply-modal').classList.add('hidden')">取消</button>
+        <button class="s-btn-primary" onclick="submitApplication()"><i class="fa-solid fa-paper-plane"></i> 送出應徵</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FLOATING CHAT ── -->
+<div id="float-chat" class="float-chat hidden">
+  <div class="float-chat-header" id="float-chat-header">
+    <div class="float-chat-title">
+      <div class="float-chat-avatar" id="float-chat-avatar">企</div>
+      <div>
+        <div class="float-chat-name" id="float-chat-name">企業名稱</div>
+        <div class="float-chat-status"><span class="online-dot"></span> 線上</div>
+      </div>
+    </div>
+    <div class="float-chat-actions">
+      <button class="float-btn" onclick="minimizeFloatChat()" title="最小化"><i class="fa-solid fa-minus"></i></button>
+      <button class="float-btn" onclick="closeFloatChat()" title="關閉"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+  <div class="float-chat-messages" id="float-chat-messages"></div>
+  <div class="float-chat-input">
+    <input type="text" id="float-chat-input" placeholder="輸入訊息，按 Enter 發送..."
+           onkeydown="if(event.key==='Enter')sendFloatMsg()">
+    <button class="float-send-btn" onclick="sendFloatMsg()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+<div id="float-chat-mini" class="float-chat-mini hidden" onclick="restoreFloatChat()">
+  <div class="float-mini-avatar" id="float-mini-avatar">企</div>
+  <div class="float-mini-info">
+    <div class="float-mini-name" id="float-mini-name">企業名稱</div>
+    <div class="float-mini-msg" id="float-mini-msg">點擊繼續對話</div>
+  </div>
+  <button class="float-mini-close" onclick="event.stopPropagation();closeFloatChat()"><i class="fa-solid fa-xmark"></i></button>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast" class="toast hidden">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+const FACTOR_WEIGHTS = {{ factor_weights | safe }};
+const SEEKER_USER    = {{ user_json | safe }};
+</script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

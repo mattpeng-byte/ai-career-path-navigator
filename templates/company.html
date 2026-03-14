@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企業管理後台 | 台灣職涯平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<link rel="stylesheet" href="/static/css/company.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i class="fa-solid fa-briefcase"></i>
+      <div>
+        <div class="brand-name">台灣職涯平台</div>
+        <div class="brand-sub">企業管理後台</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+        <i class="fa-solid fa-gauge"></i> 儀表板
+      </a>
+      <a class="nav-item" data-page="jobs" onclick="showPage('jobs',this)">
+        <i class="fa-solid fa-list-ul"></i> 職缺管理
+        <span class="nav-badge" id="badge-jobs">0</span>
+      </a>
+      <a class="nav-item" data-page="applicants" onclick="showPage('applicants',this)">
+        <i class="fa-solid fa-users"></i> 應徵者管理
+        <span class="nav-badge pending" id="badge-apps">0</span>
+      </a>
+      <a class="nav-item" data-page="messages" onclick="showPage('messages',this)">
+        <i class="fa-solid fa-comments"></i> 訊息
+        <span class="nav-badge unread" id="badge-msg" style="display:none">0</span>
+      </a>
+      <a class="nav-item" data-page="trends" onclick="showPage('trends',this)">
+        <i class="fa-solid fa-chart-line"></i> 市場趨勢
+      </a>
+      <a class="nav-item" data-page="settings" onclick="showPage('settings',this)">
+        <i class="fa-solid fa-gear"></i> 公司設定
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">企</div>
+        <div>
+          <div class="user-name" id="user-name">載入中...</div>
+          <div class="user-role">企業帳號</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- ── PAGE: DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1>儀表板</h1>
+        <div class="page-date" id="today-date"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fa-solid fa-list-ul"></i></div>
+          <div class="stat-body">
+            <div class="stat-n" id="stat-active-jobs">0</div>
+            <div class="stat-l">上架中職缺</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+          <div class="stat-body">
+            <div class="stat-n" id="stat-total-apps">0</div>
+            <div class="stat-l">總應徵數</div>
+          </div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+          <div class="stat-body">
+            <div class="stat-n" id="stat-pending">0</div>
+            <div class="stat-l">待審核</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon"><i class="fa-solid fa-message"></i></div>
+          <div class="stat-body">
+            <div class="stat-n" id="stat-unread-msg">0</div>
+            <div class="stat-l">未讀訊息</div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>最新應徵</h3>
+            <button class="btn-link" onclick="showPage('applicants', document.querySelector('[data-page=applicants]'))">查看全部</button>
+          </div>
+          <div id="dash-recent-apps" class="recent-list">
+            <div class="empty-state"><i class="fa-solid fa-inbox"></i><p>尚無應徵記錄</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>最近訊息</h3>
+            <button class="btn-link" onclick="showPage('messages', document.querySelector('[data-page=messages]'))">查看全部</button>
+          </div>
+          <div id="dash-recent-msgs" class="recent-list">
+            <div class="empty-state"><i class="fa-solid fa-comments"></i><p>尚無訊息</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: JOBS ── -->
+    <div id="page-jobs" class="page">
+      <div class="page-header">
+        <h1>職缺管理</h1>
+        <button class="btn-primary" onclick="openJobModal()">
+          <i class="fa-solid fa-plus"></i> 新增職缺
+        </button>
+      </div>
+      <div class="card">
+        <div id="jobs-table-wrap">
+          <div class="empty-state"><i class="fa-solid fa-list-ul"></i><p>尚無職缺，點擊「新增職缺」開始上架</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: APPLICANTS ── -->
+    <div id="page-applicants" class="page">
+      <div class="page-header">
+        <h1>應徵者管理</h1>
+        <div class="filter-bar">
+          <select id="filter-job" onchange="filterApplications()">
+            <option value="">所有職缺</option>
+          </select>
+          <select id="filter-status" onchange="filterApplications()">
+            <option value="">所有狀態</option>
+            <option value="pending">待審核</option>
+            <option value="viewed">已查看</option>
+            <option value="interview">邀請面試</option>
+            <option value="accepted">錄取</option>
+            <option value="rejected">不適合</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div id="apps-table-wrap">
+          <div class="empty-state"><i class="fa-solid fa-users"></i><p>尚無應徵記錄</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: MESSAGES ── -->
+    <div id="page-messages" class="page">
+      <div class="page-header"><h1>訊息</h1></div>
+      <div class="chat-layout">
+        <div class="chat-sidebar">
+          <div class="chat-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="搜尋對話..." id="conv-search" oninput="filterConvos()">
+          </div>
+          <div id="conv-list" class="conv-list">
+            <div class="empty-state small"><i class="fa-solid fa-comments"></i><p>尚無訊息</p></div>
+          </div>
+        </div>
+        <div class="chat-main" id="chat-main">
+          <div class="chat-empty">
+            <i class="fa-solid fa-comments fa-3x"></i>
+            <p>選擇一個對話開始聊天</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: TRENDS ── -->
+    <div id="page-trends" class="page">
+      <div class="page-header"><h1>市場趨勢 <span class="beta-badge">大數據</span></h1></div>
+      <div class="trends-grid" id="trend-cards"></div>
+      <div class="card mt-20">
+        <div class="card-header"><h3>技能需求熱度</h3></div>
+        <div class="skill-demand-grid" id="skill-demand"></div>
+      </div>
+      <div class="card mt-20">
+        <h3 class="card-h3"><i class="fa-solid fa-chart-area"></i> 科技產業指數走勢</h3>
+        <canvas id="company-trend-chart" height="100"></canvas>
+      </div>
+    </div>
+
+    <!-- ── PAGE: SETTINGS ── -->
+    <div id="page-settings" class="page">
+      <div class="page-header"><h1>公司設定</h1></div>
+      <div class="card settings-card">
+        <h3 class="settings-section-title"><i class="fa-solid fa-building"></i> 公司基本資料</h3>
+        <div class="settings-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>公司名稱</label>
+              <input type="text" id="s-company-name" placeholder="台灣科技股份有限公司">
+            </div>
+            <div class="form-group">
+              <label>產業別</label>
+              <select id="s-industry">
+                <option value="">請選擇</option>
+                <option>資訊科技</option><option>半導體</option><option>電子製造</option>
+                <option>金融服務</option><option>電商/零售</option><option>生技醫療</option>
+                <option>製造業</option><option>媒體/廣告</option><option>教育</option><option>其他</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>公司地點</label>
+              <input type="text" id="s-location" placeholder="台北市信義區">
+            </div>
+            <div class="form-group">
+              <label>公司規模</label>
+              <select id="s-size">
+                <option value="">請選擇</option>
+                <option>1–10 人</option><option>11–50 人</option><option>51–200 人</option>
+                <option>201–500 人</option><option>500 人以上</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>官方網站</label>
+            <input type="text" id="s-website" placeholder="https://yourcompany.com">
+          </div>
+          <div class="form-group">
+            <label>公司簡介</label>
+            <textarea id="s-description" rows="4" placeholder="簡單介紹公司文化、業務與發展方向..."></textarea>
+          </div>
+          <button class="btn-primary" onclick="saveCompanyProfile()">
+            <i class="fa-solid fa-floppy-disk"></i> 儲存設定
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── JOB MODAL ── -->
+<div id="job-modal" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3 id="job-modal-title">新增職缺</h3>
+      <button class="modal-close" onclick="closeJobModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="job-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>職缺名稱 *</label>
+          <input type="text" id="j-title" placeholder="例：資深前端工程師">
+        </div>
+        <div class="form-group">
+          <label>工作地點</label>
+          <input type="text" id="j-location" placeholder="台北市信義區" value="台北市">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>薪資下限 (NT$)</label>
+          <input type="number" id="j-sal-min" placeholder="60000" step="5000">
+        </div>
+        <div class="form-group">
+          <label>薪資上限 (NT$)</label>
+          <input type="number" id="j-sal-max" placeholder="100000" step="5000">
+        </div>
+        <div class="form-group">
+          <label>工作性質</label>
+          <select id="j-type">
+            <option value="full-time">全職</option>
+            <option value="part-time">兼職</option>
+            <option value="contract">約聘</option>
+            <option value="intern">實習</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>狀態</label>
+          <select id="j-status">
+            <option value="active">上架中</option>
+            <option value="draft">草稿</option>
+            <option value="closed">已關閉</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>職缺描述</label>
+        <textarea id="j-desc" rows="4" placeholder="工作內容、職責說明..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>應徵條件</label>
+        <textarea id="j-req" rows="3" placeholder="學歷、年資、技能要求..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeJobModal()">取消</button>
+        <button class="btn-primary" onclick="saveJob()"><i class="fa-solid fa-floppy-disk"></i> 儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APPLICANT DETAIL MODAL ── -->
+<div id="app-modal" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3>應徵者詳細資料</h3>
+      <button class="modal-close" onclick="closeAppModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="app-modal-body"></div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast" class="toast hidden"><i class="fa-solid fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<script>
+const COMPANY_USER = {{ user_json | safe }};
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('user-name').textContent = COMPANY_USER.name;
+  document.getElementById('user-avatar').textContent = COMPANY_USER.name.charAt(0);
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('zh-TW', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  loadDashboard();
+  loadTrends();
+  initSocket();
+});
+
+// ── Socket.IO ─────────────────────────────────────────────────────────────────
+let socket;
+function initSocket() {
+  socket = io({ auth: { user_id: COMPANY_USER.id } });
+  socket.on('new_application', data => {
+    showToast(`新應徵：${data.seeker_name} 應徵了「${data.job_title}」`);
+    loadDashboard();
+    if (document.getElementById('page-applicants').classList.contains('active')) loadApplications();
+  });
+  socket.on('new_message', data => {
+    if (data.sender_id !== COMPANY_USER.id) {
+      updateUnreadBadge(1);
+      showToast(`${data.sender_name}：${data.content.substring(0,30)}${data.content.length>30?'...':''}`);
+    }
+    if (activeChatId === data.sender_id) appendMessage(data);
+    else loadConversations();
+  });
+  socket.on('messages_read', data => {
+    if (activeChatId === data.reader_id) {
+      document.querySelectorAll('#chat-messages .msg-row.me .read-status').forEach(el => {
+        el.textContent = ' 已讀';
+      });
+    }
+  });
+}
+
+// ── Page Navigation ───────────────────────────────────────────────────────────
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  const loaders = {
+    dashboard: loadDashboard,
+    jobs: loadMyJobs,
+    applicants: loadApplications,
+    messages: loadConversations,
+    trends: loadTrends,
+    settings: loadSettings,
+  };
+  if (loaders[name]) loaders[name]();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const [jobs, apps, convos] = await Promise.all([
+    fetch('/api/company/jobs').then(r=>r.json()),
+    fetch('/api/company/applications').then(r=>r.json()),
+    fetch('/api/messages/conversations').then(r=>r.json()),
+  ]);
+  const activeJobs = jobs.filter(j => j.status === 'active').length;
+  const pending    = apps.filter(a => a.status === 'pending').length;
+  const unread     = convos.reduce((s, c) => s + (c.unread_count || 0), 0);
+
+  document.getElementById('stat-active-jobs').textContent = activeJobs;
+  document.getElementById('stat-total-apps').textContent  = apps.length;
+  document.getElementById('stat-pending').textContent     = pending;
+  document.getElementById('stat-unread-msg').textContent  = unread;
+  document.getElementById('badge-jobs').textContent       = jobs.length;
+  document.getElementById('badge-apps').textContent       = pending;
+  if (unread > 0) {
+    document.getElementById('badge-msg').style.display = '';
+    document.getElementById('badge-msg').textContent = unread;
+  }
+
+  // Recent apps
+  const recentApps = apps.slice(0, 5);
+  document.getElementById('dash-recent-apps').innerHTML = recentApps.length
+    ? recentApps.map(a => `
+        <div class="recent-item" onclick="openAppModal(${JSON.stringify(a).replace(/"/g,'&quot;')})">
+          <div class="recent-avatar">${a.seeker_name.charAt(0)}</div>
+          <div class="recent-info">
+            <div class="recent-name">${a.seeker_name}</div>
+            <div class="recent-sub">${a.job_title}</div>
+          </div>
+          <span class="status-badge status-${a.status}">${statusLabel(a.status)}</span>
+        </div>`).join('')
+    : '<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>尚無應徵記錄</p></div>';
+
+  // Recent messages
+  document.getElementById('dash-recent-msgs').innerHTML = convos.slice(0,5).length
+    ? convos.slice(0,5).map(c => `
+        <div class="recent-item" onclick="openChat(${c.other_id},'${escHtml(c.other_name)}')">
+          <div class="recent-avatar">${c.other_name.charAt(0)}</div>
+          <div class="recent-info">
+            <div class="recent-name">${escHtml(c.other_name)}</div>
+            <div class="recent-sub">${escHtml(c.last_message||'')}</div>
+          </div>
+          ${c.unread_count ? `<span class="unread-dot">${c.unread_count}</span>` : ''}
+        </div>`).join('')
+    : '<div class="empty-state"><i class="fa-solid fa-comments"></i><p>尚無訊息</p></div>';
+}
+
+// ── Jobs ──────────────────────────────────────────────────────────────────────
+let allJobs = [];
+async function loadMyJobs() {
+  const jobs = await fetch('/api/company/jobs').then(r => r.json());
+  allJobs = jobs;
+  document.getElementById('badge-jobs').textContent = jobs.length;
+  if (!jobs.length) {
+    document.getElementById('jobs-table-wrap').innerHTML = '<div class="empty-state"><i class="fa-solid fa-list-ul"></i><p>尚無職缺，點擊「新增職缺」開始上架</p></div>';
+    return;
+  }
+  document.getElementById('jobs-table-wrap').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>職缺名稱</th><th>地點</th><th>薪資</th><th>類型</th>
+        <th>應徵數</th><th>待審</th><th>狀態</th><th>操作</th>
+      </tr></thead>
+      <tbody>
+        ${jobs.map(j => `
+          <tr>
+            <td><strong>${escHtml(j.title)}</strong></td>
+            <td>${escHtml(j.location)}</td>
+            <td>${j.salary_min ? 'NT$'+j.salary_min.toLocaleString()+'–'+j.salary_max.toLocaleString() : '面議'}</td>
+            <td>${jobTypeLabel(j.job_type)}</td>
+            <td><span class="count-badge">${j.application_count||0}</span></td>
+            <td>${j.pending_count ? `<span class="count-badge pending">${j.pending_count}</span>` : '0'}</td>
+            <td><span class="status-badge status-job-${j.status}">${jobStatusLabel(j.status)}</span></td>
+            <td class="action-cell">
+              <button class="icon-btn edit" onclick='editJob(${JSON.stringify(j)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="icon-btn delete" onclick="deleteJob(${j.id},'${escHtml(j.title)}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function openJobModal(job) {
+  document.getElementById('job-modal-title').textContent = job ? '編輯職缺' : '新增職缺';
+  document.getElementById('job-edit-id').value    = job ? job.id : '';
+  document.getElementById('j-title').value        = job ? job.title : '';
+  document.getElementById('j-location').value     = job ? job.location : '台北市';
+  document.getElementById('j-sal-min').value      = job ? job.salary_min : '';
+  document.getElementById('j-sal-max').value      = job ? job.salary_max : '';
+  document.getElementById('j-type').value         = job ? job.job_type : 'full-time';
+  document.getElementById('j-status').value       = job ? job.status : 'active';
+  document.getElementById('j-desc').value         = job ? job.description : '';
+  document.getElementById('j-req').value          = job ? job.requirements : '';
+  document.getElementById('job-modal').classList.remove('hidden');
+}
+function editJob(j) { openJobModal(j); }
+function closeJobModal() { document.getElementById('job-modal').classList.add('hidden'); }
+
+async function saveJob() {
+  const id = document.getElementById('job-edit-id').value;
+  const title = document.getElementById('j-title').value.trim();
+  if (!title) { showToast('請填寫職缺名稱', 'error'); return; }
+  const body = {
+    title,
+    location:     document.getElementById('j-location').value.trim(),
+    salary_min:   parseInt(document.getElementById('j-sal-min').value) || 0,
+    salary_max:   parseInt(document.getElementById('j-sal-max').value) || 0,
+    job_type:     document.getElementById('j-type').value,
+    status:       document.getElementById('j-status').value,
+    description:  document.getElementById('j-desc').value.trim(),
+    requirements: document.getElementById('j-req').value.trim(),
+  };
+  const url    = id ? `/api/jobs/${id}` : '/api/jobs';
+  const method = id ? 'PUT' : 'POST';
+  const res    = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data   = await res.json();
+  if (!res.ok) { showToast(data.error || '儲存失敗', 'error'); return; }
+  closeJobModal();
+  showToast(id ? '職缺已更新' : '職缺已新增');
+  loadMyJobs();
+  loadDashboard();
+}
+
+async function deleteJob(id, title) {
+  if (!confirm(`確定要刪除職缺「${title}」？`)) return;
+  const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
+  if (res.ok) { showToast('職缺已刪除'); loadMyJobs(); loadDashboard(); }
+}
+
+// ── Applications ──────────────────────────────────────────────────────────────
+let allApps = [];
+async function loadApplications() {
+  const [apps, jobs] = await Promise.all([
+    fetch('/api/company/applications').then(r => r.json()),
+    fetch('/api/company/jobs').then(r => r.json()),
+  ]);
+  allApps = apps;
+  // Populate job filter
+  const sel = document.getElementById('filter-job');
+  sel.innerHTML = '<option value="">所有職缺</option>';
+  jobs.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j.id; opt.textContent = j.title;
+    sel.appendChild(opt);
+  });
+  renderApplications(apps);
+}
+
+function filterApplications() {
+  const jobId  = document.getElementById('filter-job').value;
+  const status = document.getElementById('filter-status').value;
+  let filtered = allApps;
+  if (jobId)  filtered = filtered.filter(a => String(a.job_id) === jobId);
+  if (status) filtered = filtered.filter(a => a.status === status);
+  renderApplications(filtered);
+}
+
+function renderApplications(apps) {
+  if (!apps.length) {
+    document.getElementById('apps-table-wrap').innerHTML = '<div class="empty-state"><i class="fa-solid fa-users"></i><p>尚無應徵記錄</p></div>';
+    return;
+  }
+  document.getElementById('apps-table-wrap').innerHTML = `
+    <table class="data-table">
+      <thead><tr>
+        <th>應徵者</th><th>應徵職缺</th><th>現職/背景</th>
+        <th>年資</th><th>期望薪資</th><th>應徵時間</th><th>狀態</th><th>操作</th>
+      </tr></thead>
+      <tbody>
+        ${apps.map(a => `
+          <tr>
+            <td>
+              <div class="applicant-name-cell">
+                <div class="applicant-avatar">${a.seeker_name.charAt(0)}</div>
+                <div>
+                  <div class="name-text">${escHtml(a.seeker_name)}</div>
+                  <div class="email-text">${escHtml(a.seeker_email||'')}</div>
+                </div>
+              </div>
+            </td>
+            <td>${escHtml(a.job_title)}</td>
+            <td>${escHtml(a.seeker_title||'—')}</td>
+            <td>${a.experience_years != null ? a.experience_years + ' 年' : '—'}</td>
+            <td>${escHtml(a.expected_salary||'—')}</td>
+            <td>${formatDate(a.applied_at)}</td>
+            <td>
+              <select class="status-select" onchange="updateStatus(${a.id}, this.value)">
+                <option value="pending"   ${a.status==='pending'   ?'selected':''}>待審核</option>
+                <option value="viewed"    ${a.status==='viewed'    ?'selected':''}>已查看</option>
+                <option value="interview" ${a.status==='interview' ?'selected':''}>邀請面試</option>
+                <option value="accepted"  ${a.status==='accepted'  ?'selected':''}>錄取</option>
+                <option value="rejected"  ${a.status==='rejected'  ?'selected':''}>不適合</option>
+              </select>
+            </td>
+            <td class="action-cell">
+              <button class="icon-btn view" onclick='openAppModal(${JSON.stringify(a).replace(/"/g,"&quot;")})'><i class="fa-solid fa-eye"></i></button>
+              <button class="icon-btn msg" onclick="openChat(${a.seeker_id},'${escHtml(a.seeker_name)}')"><i class="fa-solid fa-message"></i></button>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function updateStatus(appId, status) {
+  const res = await fetch(`/api/applications/${appId}/status`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  if (!res.ok) { showToast('更新失敗', 'error'); return; }
+  // sync allApps in memory
+  const idx = allApps.findIndex(a => a.id === appId);
+  if (idx !== -1) allApps[idx].status = status;
+  // re-render filtered view and update pending badge
+  filterApplications();
+  const pending = allApps.filter(a => a.status === 'pending').length;
+  document.getElementById('badge-apps').textContent = pending;
+  document.getElementById('stat-pending').textContent = pending;
+  showToast('狀態已更新');
+}
+
+function openAppModal(app) {
+  let skills = [];
+  try { skills = typeof app.skills === 'string' ? JSON.parse(app.skills) : (app.skills || []); } catch {}
+  document.getElementById('app-modal-body').innerHTML = `
+    <div class="profile-detail">
+      <div class="profile-hero">
+        <div class="profile-big-avatar">${app.seeker_name.charAt(0)}</div>
+        <div>
+          <div class="profile-big-name">${escHtml(app.seeker_name)}</div>
+          <div class="profile-big-title">${escHtml(app.seeker_title||'未填寫職稱')}</div>
+          <div class="profile-big-email"><i class="fa-solid fa-envelope"></i> ${escHtml(app.seeker_email||'')}</div>
+        </div>
+      </div>
+      <div class="profile-meta-grid">
+        <div class="pmeta"><i class="fa-solid fa-briefcase"></i><div><small>應徵職缺</small><strong>${escHtml(app.job_title)}</strong></div></div>
+        <div class="pmeta"><i class="fa-solid fa-clock"></i><div><small>工作年資</small><strong>${app.experience_years != null ? app.experience_years + ' 年' : '未填寫'}</strong></div></div>
+        <div class="pmeta"><i class="fa-solid fa-graduation-cap"></i><div><small>教育程度</small><strong>${escHtml(app.education||'未填寫')}</strong></div></div>
+        <div class="pmeta"><i class="fa-solid fa-dollar-sign"></i><div><small>期望薪資</small><strong>${escHtml(app.expected_salary||'未填寫')}</strong></div></div>
+      </div>
+      ${skills.length ? `<div class="profile-skills">
+        <div class="section-label">技能標籤</div>
+        <div class="skill-chips">${skills.map(s=>`<span class="skill-chip">${escHtml(s)}</span>`).join('')}</div>
+      </div>` : ''}
+      ${app.resume_summary ? `<div class="profile-resume">
+        <div class="section-label">自我介紹</div>
+        <p>${escHtml(app.resume_summary)}</p>
+      </div>` : ''}
+      ${app.cover_letter ? `<div class="profile-resume">
+        <div class="section-label">自我推薦</div>
+        <p>${escHtml(app.cover_letter)}</p>
+      </div>` : ''}
+      <div class="profile-actions">
+        <select class="status-select" id="modal-status-sel">
+          <option value="pending"   ${app.status==='pending'   ?'selected':''}>待審核</option>
+          <option value="viewed"    ${app.status==='viewed'    ?'selected':''}>已查看</option>
+          <option value="interview" ${app.status==='interview' ?'selected':''}>邀請面試</option>
+          <option value="accepted"  ${app.status==='accepted'  ?'selected':''}>錄取</option>
+          <option value="rejected"  ${app.status==='rejected'  ?'selected':''}>不適合</option>
+        </select>
+        <button class="btn-primary" onclick="updateStatus(${app.id}, document.getElementById('modal-status-sel').value); closeAppModal();">更新狀態</button>
+        <button class="btn-outline" onclick="closeAppModal(); openChat(${app.seeker_id},'${escHtml(app.seeker_name)}')">
+          <i class="fa-solid fa-message"></i> 傳送訊息
+        </button>
+      </div>
+    </div>`;
+  document.getElementById('app-modal').classList.remove('hidden');
+}
+function closeAppModal() { document.getElementById('app-modal').classList.add('hidden'); }
+
+// ── Messages ──────────────────────────────────────────────────────────────────
+let activeChatId   = null;
+let activeChatName = '';
+let allConvos      = [];
+
+async function loadConversations() {
+  const convos = await fetch('/api/messages/conversations').then(r => r.json());
+  allConvos = convos;
+  renderConvos(convos);
+}
+
+function renderConvos(convos) {
+  if (!convos.length) {
+    document.getElementById('conv-list').innerHTML = '<div class="empty-state small"><i class="fa-solid fa-comments"></i><p>尚無訊息</p></div>';
+    return;
+  }
+  document.getElementById('conv-list').innerHTML = convos.map(c => `
+    <div class="conv-item ${activeChatId === c.other_id ? 'active' : ''}" onclick="openChat(${c.other_id},'${escHtml(c.other_name)}')">
+      <div class="conv-avatar">${c.other_name.charAt(0)}</div>
+      <div class="conv-info">
+        <div class="conv-name">${escHtml(c.other_name)}</div>
+        <div class="conv-last">${escHtml(c.last_message||'')}</div>
+      </div>
+      ${c.unread_count ? `<div class="conv-unread">${c.unread_count}</div>` : ''}
+    </div>`).join('');
+}
+
+function filterConvos() {
+  const q = document.getElementById('conv-search').value.toLowerCase();
+  renderConvos(allConvos.filter(c => c.other_name.toLowerCase().includes(q)));
+}
+
+async function openChat(otherId, otherName) {
+  activeChatId   = otherId;
+  activeChatName = otherName;
+  showPage('messages', document.querySelector('[data-page=messages]'));
+  renderConvos(allConvos);
+
+  const msgs = await fetch(`/api/messages/${otherId}`).then(r => r.json());
+  document.getElementById('chat-main').innerHTML = `
+    <div class="chat-header">
+      <div class="chat-avatar">${otherName.charAt(0)}</div>
+      <div class="chat-name">${escHtml(otherName)}</div>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      ${msgs.map(m => renderMsg(m)).join('')}
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="輸入訊息..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="send-btn" onclick="sendMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>`;
+  scrollToBottom();
+  updateUnreadBadge(-999);
+}
+
+function renderMsg(m) {
+  const isMe = m.sender_id === COMPANY_USER.id;
+  return `<div class="msg-row ${isMe ? 'me' : 'them'}">
+    ${!isMe ? `<div class="msg-avatar">${(m.sender_name||'?').charAt(0)}</div>` : ''}
+    <div class="msg-bubble">${escHtml(m.content)}
+      <div class="msg-time">${formatTime(m.created_at)}${isMe ? `<span class="read-status">${m.is_read ? ' 已讀' : ''}</span>` : ''}</div>
+    </div>
+  </div>`;
+}
+
+function appendMessage(m) {
+  const container = document.getElementById('chat-messages');
+  if (container) {
+    container.insertAdjacentHTML('beforeend', renderMsg(m));
+    scrollToBottom();
+  }
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+  const content = input.value.trim();
+  if (!content || !activeChatId) return;
+  input.value = '';
+  socket.emit('send_message', { receiver_id: activeChatId, content });
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('chat-messages');
+  if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 50);
+}
+
+function updateUnreadBadge(delta) {
+  const el = document.getElementById('badge-msg');
+  let cur = parseInt(el.textContent) || 0;
+  cur = delta === -999 ? 0 : cur + delta;
+  if (cur > 0) { el.style.display = ''; el.textContent = cur; }
+  else el.style.display = 'none';
+}
+
+// ── Trends ────────────────────────────────────────────────────────────────────
+let trendChartInstance = null;
+async function loadTrends() {
+  const [trends, market] = await Promise.all([
+    fetch('/api/career-trends').then(r => r.json()),
+    fetch('/api/market-data').then(r => r.json()),
+  ]);
+
+  document.getElementById('trend-cards').innerHTML = trends.trends.map(t => `
+    <div class="trend-card">
+      <div class="trend-hot">${'🔥'.repeat(t.hot)}</div>
+      <div class="trend-role">${t.role}</div>
+      <div class="trend-growth">${t.yoy_growth} 年增</div>
+      <div class="trend-salary">${t.avg_salary}/月</div>
+      <div class="trend-score-bar">
+        <div class="trend-score-fill" style="width:${t.demand_score}%"></div>
+      </div>
+      <div class="trend-score-label">需求指數 ${t.demand_score}</div>
+      <div class="trend-skills">
+        ${t.top_skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+      </div>
+    </div>`).join('');
+
+  const skillDemand = trends.skill_demand;
+  document.getElementById('skill-demand').innerHTML = Object.entries(skillDemand)
+    .sort((a,b) => b[1]-a[1])
+    .map(([skill, score]) => `
+      <div class="skill-demand-item">
+        <div class="skill-demand-name">${skill}</div>
+        <div class="skill-demand-bar-wrap">
+          <div class="skill-demand-bar" style="width:${score}%"></div>
+        </div>
+        <div class="skill-demand-score">${score}</div>
+      </div>`).join('');
+
+  // Chart
+  if (trendChartInstance) trendChartInstance.destroy();
+  const ctx = document.getElementById('company-trend-chart').getContext('2d');
+  const cd  = market.chart_data;
+  const colors = { 'AI/雲端運算': '#4f46e5', '半導體': '#06b6d4', '傳統製造': '#94a3b8' };
+  trendChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: cd.labels,
+      datasets: Object.entries(cd.datasets).map(([label, data]) => ({
+        label, data,
+        borderColor: colors[label] || '#666',
+        backgroundColor: (colors[label] || '#666') + '18',
+        borderWidth: 2.5, tension: 0.4, pointRadius: 4, fill: true,
+      }))
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { beginAtZero: false, grid: { color: '#f1f5f9' } }, x: { grid: { color: '#f1f5f9' } } }
+    }
+  });
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+async function loadSettings() {
+  const p = await fetch('/api/profile/company').then(r => r.json());
+  document.getElementById('s-company-name').value = p.company_name || '';
+  document.getElementById('s-industry').value     = p.industry || '';
+  document.getElementById('s-location').value     = p.location || '';
+  document.getElementById('s-size').value         = p.size || '';
+  document.getElementById('s-website').value      = p.website || '';
+  document.getElementById('s-description').value  = p.description || '';
+}
+
+async function saveCompanyProfile() {
+  const res = await fetch('/api/profile/company', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      company_name: document.getElementById('s-company-name').value.trim(),
+      industry:     document.getElementById('s-industry').value,
+      location:     document.getElementById('s-location').value.trim(),
+      size:         document.getElementById('s-size').value,
+      website:      document.getElementById('s-website').value.trim(),
+      description:  document.getElementById('s-description').value.trim(),
+    })
+  });
+  if (res.ok) showToast('設定已儲存');
+  else showToast('儲存失敗', 'error');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+function statusLabel(s) {
+  return {pending:'待審核',viewed:'已查看',interview:'邀請面試',accepted:'錄取',rejected:'不適合'}[s] || s;
+}
+function jobTypeLabel(t) {
+  return {full_time:'全職','full-time':'全職',part_time:'兼職','part-time':'兼職',contract:'約聘',intern:'實習'}[t] || t;
+}
+function jobStatusLabel(s) {
+  return {active:'上架中',draft:'草稿',closed:'已關閉'}[s] || s;
+}
+function formatDate(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleDateString('zh-TW', {month:'2-digit',day:'2-digit'});
+}
+function formatTime(dt) {
+  if (!dt) return '';
+  const s = dt.includes('T') ? dt : dt.replace(' ', 'T');
+  return new Date(s.endsWith('Z') ? s : s + 'Z').toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'});
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer = null;
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  const ic = el.querySelector('i');
+  ic.className = type === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-check-circle';
+  el.style.background = type === 'error' ? '#dc2626' : '#16a34a';
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+}
+</script>
+</body>
+</html>

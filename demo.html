@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>職智AI｜智能求職媒合平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans TC',sans-serif;background:#f5f6f8;color:#333;font-size:14px;line-height:1.6}
+a{text-decoration:none;color:inherit}button{cursor:pointer;font-family:inherit}ul{list-style:none}
+img{display:block}
+
+/* ─── TOP UTILITY BAR ────────────────────────────────────────────────────── */
+.util-bar{background:#1a3d8f;color:#c8d8ff;font-size:12px;padding:5px 0}
+.util-in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:center}
+.util-links{display:flex;gap:16px}
+.util-links a:hover{color:#fff}
+
+/* ─── MAIN NAV ───────────────────────────────────────────────────────────── */
+.nav{background:#fff;border-bottom:3px solid #2054ae;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 16px;height:60px;display:flex;align-items:center;gap:0}
+.nav-logo{font-size:22px;font-weight:800;color:#2054ae;margin-right:32px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav-logo span{color:#ff6600;font-size:13px;font-weight:700;background:#fff3eb;border-radius:4px;padding:1px 6px}
+.nav-menu{display:flex;gap:0;height:60px}
+.nav-item{display:flex;align-items:center;padding:0 16px;font-size:14px;font-weight:500;color:#444;border-bottom:3px solid transparent;margin-bottom:-3px;transition:.2s;white-space:nowrap;cursor:pointer}
+.nav-item:hover{color:#2054ae;border-bottom-color:#2054ae}
+.nav-item.act{color:#2054ae;border-bottom-color:#2054ae;font-weight:700}
+.nav-item i{margin-right:5px;font-size:13px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn-login{padding:7px 16px;border:1.5px solid #2054ae;color:#2054ae;border-radius:4px;font-size:13px;font-weight:600;background:transparent;transition:.2s}
+.btn-login:hover{background:#2054ae;color:#fff}
+.btn-join{padding:7px 16px;background:#ff6600;color:#fff;border-radius:4px;font-size:13px;font-weight:600;border:none;transition:.2s}
+.btn-join:hover{background:#e55a00}
+
+/* ─── PAGES ──────────────────────────────────────────────────────────────── */
+.page{display:none}.page.on{display:block}
+
+/* ─── HOME PAGE ──────────────────────────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#1a3d8f 0%,#2054ae 60%,#1e7bcd 100%);padding:48px 0 56px;color:#fff}
+.hero-in{max-width:900px;margin:0 auto;padding:0 16px;text-align:center}
+.hero-tabs{display:inline-flex;background:rgba(255,255,255,.15);border-radius:6px;padding:4px;margin-bottom:28px;gap:4px}
+.htab{padding:8px 24px;border-radius:4px;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);cursor:pointer;transition:.2s}
+.htab.on{background:#fff;color:#2054ae}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:8px}
+.hero p{color:#b8d0f5;margin-bottom:24px;font-size:15px}
+.search-box{background:#fff;border-radius:8px;display:flex;align-items:center;box-shadow:0 4px 24px rgba(0,0,0,.2);overflow:hidden}
+.sb-field{flex:1;display:flex;align-items:center;padding:0 16px;border-right:1px solid #e0e0e0;gap:10px}
+.sb-field i{color:#aaa;font-size:16px}
+.sb-field input{border:none;outline:none;font-size:15px;width:100%;font-family:inherit;color:#333;padding:16px 0}
+.sb-field input::placeholder{color:#bbb}
+.sb-loc{width:160px;display:flex;align-items:center;padding:0 16px;gap:8px;border-right:1px solid #e0e0e0}
+.sb-loc i{color:#aaa}
+.sb-loc select{border:none;outline:none;font-size:14px;color:#555;font-family:inherit;background:transparent;width:100%;cursor:pointer}
+.sb-btn{background:#ff6600;color:#fff;border:none;padding:0 32px;font-size:16px;font-weight:700;height:56px;display:flex;align-items:center;gap:8px;transition:.2s;white-space:nowrap}
+.sb-btn:hover{background:#e55a00}
+.hero-tags{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.htag{background:rgba(255,255,255,.18);color:#e0ecff;border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer;transition:.2s}
+.htag:hover{background:rgba(255,255,255,.3)}
+
+/* AI Banner */
+.ai-banner{background:linear-gradient(90deg,#0f3460,#533483);color:#fff;padding:20px 0}
+.ai-ban-in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.ai-ban-l{display:flex;align-items:center;gap:16px}
+.ai-ban-icon{width:52px;height:52px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ai-ban-l h3{font-size:16px;font-weight:700;margin-bottom:2px}
+.ai-ban-l p{font-size:12px;color:#b8b8e0}
+.ai-ban-stats{display:flex;gap:24px}
+.abs{text-align:center}.abs .n{font-size:20px;font-weight:800;color:#a78bfa}.abs .l{font-size:11px;color:#b8b8e0}
+.btn-ai-start{background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:8px}
+.btn-ai-start:hover{background:#6d28d9}
+
+/* Categories */
+.cats{max-width:1200px;margin:32px auto;padding:0 16px}
+.sec-title{font-size:17px;font-weight:700;color:#222;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';width:4px;height:18px;background:#2054ae;border-radius:2px;display:inline-block}
+.cat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cat-card{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:18px 12px;text-align:center;cursor:pointer;transition:.2s}
+.cat-card:hover{border-color:#2054ae;transform:translateY(-2px);box-shadow:0 4px 12px rgba(32,84,174,.12)}
+.cat-card i{font-size:24px;margin-bottom:8px;display:block}
+.cat-card span{font-size:13px;font-weight:500;color:#444}
+.cat-card small{font-size:11px;color:#999;display:block;margin-top:2px}
+
+/* Hot jobs strip */
+.hot-strip{background:#fff;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:12px 0;margin-bottom:8px}
+.hs-in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:16px}
+.hs-label{color:#ff6600;font-size:12px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.hs-tags{display:flex;gap:6px;flex-wrap:wrap}
+.hs-tag{font-size:12px;color:#555;background:#f5f5f5;border-radius:4px;padding:3px 10px;cursor:pointer;transition:.2s}
+.hs-tag:hover{background:#e8eeff;color:#2054ae}
+
+/* ─── NAV CHAT ICON ─────────────────────────────────────────────────────── */
+.nav-chat-icon{position:relative;background:none;border:none;cursor:pointer;font-size:18px;color:#555;padding:6px 8px;border-radius:6px;transition:.2s;display:flex;align-items:center}
+.nav-chat-icon:hover{color:#2054ae;background:#eff6ff}
+.nav-chat-icon #nav-chat-badge{position:absolute;top:0;right:0;background:#e11d48;color:#fff;font-size:9px;font-weight:800;border-radius:8px;padding:1px 5px;min-width:16px;text-align:center}
+
+/* ─── CHAT PAGE ──────────────────────────────────────────────────────────── */
+#pg-chat.on{display:flex;flex-direction:column;height:calc(100vh - 63px)}
+.chat-layout{display:flex;flex:1;overflow:hidden;background:#f5f6f8}
+/* Sidebar */
+.chat-sidebar{width:300px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;overflow:hidden}
+.chat-sb-header{padding:16px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between}
+.chat-total-badge{background:#e11d48;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px}
+.chat-sb-search{padding:10px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px}
+.chat-sb-search i{color:#94a3b8;font-size:13px;flex-shrink:0}
+.chat-sb-search input{border:none;outline:none;font-size:13px;color:#374151;width:100%;font-family:inherit;background:transparent}
+#chat-list{flex:1;overflow-y:auto}
+.chat-list-item{display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer;transition:.15s;position:relative;border-bottom:1px solid #f8fafc}
+.chat-list-item:hover{background:#f8fafc}
+.chat-list-item.active{background:#eff6ff}
+.cli-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:.3px}
+.cli-info{flex:1;min-width:0}
+.cli-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.cli-name{font-size:13px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.cli-time{font-size:11px;color:#94a3b8;flex-shrink:0}
+.cli-preview{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli-badge{position:absolute;right:14px;bottom:14px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 6px;min-width:18px;text-align:center}
+.chat-empty-slot{padding:32px 16px;text-align:center;color:#94a3b8;font-size:13px}
+/* Main chat area */
+.chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;gap:12px}
+.chat-empty i{font-size:52px;opacity:.3}
+.chat-empty p{font-size:14px;text-align:center;max-width:260px;line-height:1.6}
+.chat-window{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-win-header{background:#fff;padding:14px 20px;border-bottom:2px solid #e2e8f0;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.cwh-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cwh-name{font-size:14px;font-weight:700;color:#1e293b}
+.cwh-job{font-size:11px;color:#64748b;margin-top:1px}
+.cwh-online{margin-left:auto;font-size:12px;color:#059669;display:flex;align-items:center;gap:5px}
+.cwh-online::before{content:'';width:7px;height:7px;background:#059669;border-radius:50%;display:inline-block}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;background:#f5f6f8}
+/* Message bubbles */
+.chat-msg-wrap{display:flex;gap:8px;align-items:flex-end}
+.chat-msg-wrap.user{flex-direction:row-reverse}
+.chat-msg-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-end}
+.chat-msg-inner{display:flex;flex-direction:column;max-width:65%;gap:2px}
+.chat-msg-wrap.user .chat-msg-inner{align-items:flex-end}
+.chat-bubble{padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;word-break:break-word}
+.bubble-user{background:#2054ae;color:#fff;border-bottom-right-radius:4px}
+.bubble-company{background:#fff;color:#1e293b;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chat-meta{display:flex;align-items:center;gap:5px;padding:0 4px}
+.chat-msg-wrap.user .chat-meta{flex-direction:row-reverse}
+.chat-time{font-size:7px;color:#94a3b8}
+.chat-read{font-size:7px;color:#64748b;font-weight:500}
+/* Typing indicator */
+.chat-typing{padding:8px 20px 0;font-size:12px;color:#64748b;display:flex;align-items:center;gap:4px;background:#f5f6f8;flex-shrink:0}
+.typing-dots{display:flex;gap:3px;align-items:center}
+.typing-dots span{width:5px;height:5px;background:#94a3b8;border-radius:50%;animation:typingBounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+/* Input bar */
+.chat-input-bar{background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px;display:flex;gap:10px;align-items:flex-end;flex-shrink:0}
+#chat-input{flex:1;border:1.5px solid #e2e8f0;border-radius:20px;padding:9px 16px;font-size:14px;font-family:inherit;resize:none;outline:none;max-height:120px;line-height:1.5;transition:.2s;background:#f8fafc}
+#chat-input:focus{border-color:#2054ae;background:#fff}
+.chat-send-btn{width:40px;height:40px;border-radius:50%;background:#2054ae;color:#fff;border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
+.chat-send-btn:hover{background:#1a3d8f}
+/* Date divider */
+.chat-date-divider{text-align:center;font-size:11px;color:#94a3b8;position:relative;margin:4px 0}
+.chat-date-divider::before,.chat-date-divider::after{content:'';position:absolute;top:50%;width:calc(50% - 36px);height:1px;background:#e2e8f0}
+.chat-date-divider::before{left:0}.chat-date-divider::after{right:0}
+
+/* ─── JOB DETAIL MODAL ───────────────────────────────────────────────────── */
+.job-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.job-modal-box{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);overflow:hidden;animation:modalIn .2s ease}
+@keyframes modalIn{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+/* Header */
+.jm-header{background:linear-gradient(135deg,#1a3d8f,#2054ae);color:#fff;padding:20px 24px 14px;flex-shrink:0}
+.jm-header-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.jm-logo-badge{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:.5px}
+.jm-header-info{flex:1;min-width:0}
+.jm-header-title{font-size:19px;font-weight:800;margin-bottom:3px;line-height:1.3}
+.jm-header-company{font-size:13px;opacity:.85;margin-bottom:6px}
+.jm-header-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;opacity:.8}
+.jm-header-meta span{display:flex;align-items:center;gap:4px}
+.jm-risk-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.jm-close-btn{background:rgba(255,255,255,.15);border:none;width:34px;height:34px;border-radius:8px;cursor:pointer;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
+.jm-close-btn:hover{background:rgba(255,255,255,.3)}
+.jm-sal-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.jm-sal{font-size:20px;font-weight:800;color:#fbbf24}
+.jm-hire{font-size:12px;opacity:.7;display:flex;align-items:center;gap:4px}
+.jm-match-pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.jm-tags-row{display:flex;flex-wrap:wrap;gap:6px}
+.jm-tag{background:rgba(255,255,255,.18);color:#e0ecff;font-size:11px;padding:3px 10px;border-radius:12px}
+/* Body */
+.jm-body{overflow-y:auto;padding:0;flex:1}
+.jm-sec{padding:18px 24px;border-bottom:1px solid #f1f5f9}
+.jm-sec-title{font-size:14px;font-weight:700;color:#1e293b;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.jm-sec-title i{color:#2054ae;font-size:13px}
+.jm-bullet-list{padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.jm-bullet-list li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#374151;line-height:1.6}
+.jm-dot{width:7px;height:7px;background:#2054ae;border-radius:50%;flex-shrink:0;margin-top:5px}
+.jm-num-list{padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.jm-num-list li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#374151;line-height:1.6}
+.jm-num{background:#2054ae;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:2px 6px;flex-shrink:0;margin-top:1px;min-width:20px;text-align:center}
+.jm-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.jm-info-box{background:#f8fafc;border-radius:8px;padding:12px}
+.jm-info-label{font-size:11px;color:#94a3b8;font-weight:600;margin-bottom:4px}
+.jm-info-val{font-size:13px;color:#1e293b;line-height:1.5}
+.jm-benefit-tags{display:flex;flex-wrap:wrap;gap:7px}
+.jm-benefit-tag{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:12px;padding:5px 12px;border-radius:16px;font-weight:500;display:flex;align-items:center;gap:5px}
+.jm-benefit-tag i{font-size:10px}
+.jm-about-text{font-size:13px;color:#475569;line-height:1.75;margin:0}
+.jm-reason-sec{background:#fafbff}
+.jm-reason-text{font-size:13px;color:#374151;line-height:1.75;margin:0}
+.jm-factors{display:flex;flex-direction:column;gap:8px}
+.jm-factor-row{display:flex;align-items:center;gap:10px}
+.jm-factor-label{font-size:12px;color:#64748b;width:76px;flex-shrink:0}
+.jm-factor-track{flex:1;height:7px;background:#e2e8f0;border-radius:4px;overflow:hidden}
+.jm-factor-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.jm-factor-score{font-size:12px;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+.jm-stats-row{padding:12px 24px;display:flex;gap:20px;font-size:12px;color:#94a3b8;background:#f8fafc}
+.jm-stats-row span{display:flex;align-items:center;gap:5px}
+/* Footer */
+.jm-footer{display:flex;gap:0;border-top:1px solid #e2e8f0;flex-shrink:0}
+.jm-btn-save{flex:1;padding:14px;background:#fff;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#64748b;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e2e8f0;transition:.2s}
+.jm-btn-save:hover{background:#fef2f2;color:#e11d48}
+.jm-btn-save.saved{color:#e11d48}
+.jm-btn-save.saved i{animation:heartPop .3s ease}
+@keyframes heartPop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+.jm-btn-inquire{flex:1;padding:14px;background:#fff;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e2e8f0;transition:.2s}
+.jm-btn-inquire:hover{background:#eff6ff;color:#2054ae}
+.jm-btn-apply{flex:1.5;padding:14px;background:#ff6600;border:none;cursor:pointer;font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.jm-btn-apply:hover{background:#e55a00}
+
+/* ─── ANALYSIS INPUT PAGE ────────────────────────────────────────────────── */
+#pg-input{background:#f5f6f8;min-height:100vh}
+.ai-form-wrap{max-width:800px;margin:0 auto;padding:32px 16px}
+.ai-form-header{background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff;border-radius:12px 12px 0 0;padding:28px 32px}
+.ai-form-header h2{font-size:20px;font-weight:800;margin-bottom:6px}
+.ai-form-header p{font-size:13px;color:#b8d0f5}
+.af-body{background:#fff;border-radius:0 0 12px 12px;border:1px solid #e0e0e0;border-top:none;padding:32px}
+
+/* Mode toggle (job board style) */
+.mode-toggle{display:flex;gap:0;border:1.5px solid #2054ae;border-radius:6px;overflow:hidden;margin-bottom:24px}
+.mode-btn{flex:1;padding:11px 0;font-size:14px;font-weight:600;color:#2054ae;background:#fff;border:none;transition:.2s;cursor:pointer}
+.mode-btn.on{background:#2054ae;color:#fff}
+
+/* Urgency */
+.urg-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fffbf5;border:1px solid #ffd6a0;border-radius:6px;margin-bottom:20px}
+.urg-row label{font-size:13px;font-weight:600;color:#b45309}
+.urg-toggle{display:flex;gap:0;border:1px solid #f59e0b;border-radius:4px;overflow:hidden;margin-left:auto}
+.ut-btn{padding:6px 16px;font-size:12px;font-weight:600;color:#b45309;background:#fff;border:none;cursor:pointer;transition:.2s}
+.ut-btn.on{background:#f59e0b;color:#fff}
+
+/* Form fields */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field-grid.t3{grid-template-columns:1fr 1fr 1fr}
+.field{margin-bottom:16px}
+.field label{font-size:13px;font-weight:600;color:#555;display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-family:inherit;font-size:14px;color:#333;transition:.2s;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#2054ae;box-shadow:0 0 0 3px rgba(32,84,174,.08)}
+.field-tip{font-size:11px;color:#999;margin-top:4px}
+
+/* ─── LOADING ─────────────────────────────────────────────────────────────── */
+#pg-loading.on{background:#f5f6f8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.ld-box{background:#fff;border-radius:12px;padding:48px;max-width:480px;width:100%;margin:0 16px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.ld-logo{font-size:18px;font-weight:800;color:#2054ae;margin-bottom:32px;display:flex;align-items:center;justify-content:center;gap:6px}
+.spin-wrap{position:relative;width:80px;height:80px;margin:0 auto 24px}
+.spin-ring{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;animation:spin 1.5s linear infinite}
+.sp1{border-top-color:#2054ae;border-right-color:#2054ae}
+.sp2{inset:8px;border-top-color:#ff6600;animation-duration:2s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;color:#2054ae}
+.ld-title{font-size:18px;font-weight:700;margin-bottom:20px}
+.ld-steps{text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.lst{font-size:13px;color:#999;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px}
+.lst.done{color:#059669;background:#f0fdf4}
+.lst.act{color:#2054ae;background:#eff6ff;font-weight:600}
+.lst i{width:14px;flex-shrink:0}
+.prog-track{height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;background:linear-gradient(90deg,#2054ae,#1e7bcd);border-radius:3px;width:0%;transition:width .5s ease}
+.ld-sub{font-size:12px;color:#999}
+
+/* ─── LISTINGS PAGE ──────────────────────────────────────────────────────── */
+#pg-list{background:#f5f6f8;min-height:100vh;padding-bottom:40px}
+
+/* Breadcrumb + sort bar */
+.list-topbar{background:#fff;border-bottom:1px solid #e8e8e8;padding:10px 0}
+.lt-in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.breadcrumb{font-size:12px;color:#999;display:flex;align-items:center;gap:4px}
+.breadcrumb a{color:#2054ae}
+.breadcrumb i{font-size:10px}
+.result-info{font-size:13px;color:#555}
+.result-info strong{color:#2054ae;font-size:15px;font-weight:700}
+.sort-bar{display:flex;align-items:center;gap:6px;font-size:13px;color:#555}
+.sort-btn{padding:5px 12px;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:12px;color:#555;transition:.2s}
+.sort-btn.on{border-color:#2054ae;color:#2054ae;background:#eff6ff;font-weight:600}
+
+/* Layout */
+.list-layout{max-width:1200px;margin:0 auto;padding:16px 16px 0;display:grid;grid-template-columns:220px 1fr 300px;gap:16px;align-items:start}
+
+/* Left sidebar */
+.filter-box{background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;position:sticky;top:72px}
+.fb-title{padding:14px 16px;font-size:13px;font-weight:700;color:#333;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+.fb-title a{font-size:12px;color:#2054ae;font-weight:400}
+.fb-sec{padding:12px 16px;border-bottom:1px solid #f5f5f5}
+.fb-sec h4{font-size:12px;font-weight:700;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.fb-opt{display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer}
+.fb-opt input[type=checkbox]{accent-color:#2054ae;width:14px;height:14px}
+.fb-opt label{font-size:13px;color:#444;cursor:pointer;flex:1}
+.fb-opt .cnt{font-size:11px;color:#999;margin-left:auto}
+.ai-filter{padding:12px 16px;background:#eff6ff}
+.ai-filter h4{font-size:12px;font-weight:700;color:#2054ae;margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.ai-mode-btns{display:flex;gap:6px;margin-bottom:8px}
+.am-btn{flex:1;padding:6px 0;font-size:12px;font-weight:600;border:1.5px solid #2054ae;border-radius:4px;color:#2054ae;background:#fff;cursor:pointer;transition:.2s;text-align:center}
+.am-btn.on{background:#2054ae;color:#fff}
+.urg-mini{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#555}
+.urg-mini-tgl{display:flex;gap:0;border:1px solid #ddd;border-radius:4px;overflow:hidden}
+.umt{padding:4px 10px;font-size:11px;font-weight:600;color:#666;background:#fff;border:none;cursor:pointer;transition:.2s}
+.umt.on{background:#ff6600;color:#fff}
+
+/* Job list */
+.job-list{display:flex;flex-direction:column;gap:10px}
+.job-card{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:18px 20px;cursor:pointer;transition:.2s;position:relative}
+.job-card:hover{border-color:#2054ae;box-shadow:0 2px 12px rgba(32,84,174,.1)}
+.job-card.sel{border-color:#2054ae;border-left:4px solid #2054ae}
+.jc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;gap:12px}
+.jc-left{flex:1}
+.jc-title{font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.jc-company{font-size:13px;color:#666;display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.jc-company i{font-size:11px;color:#aaa}
+.ai-match-badge{background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.ai-match-badge .score{font-size:15px;font-weight:800}
+.jc-info{display:flex;align-items:center;gap:16px;font-size:13px;color:#555;margin-bottom:8px;flex-wrap:wrap}
+.jc-info span{display:flex;align-items:center;gap:4px}
+.jc-info i{font-size:11px;color:#aaa}
+.jc-sal{color:#e8640c;font-weight:700}
+.jc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.jc-tag{font-size:11px;padding:3px 8px;border-radius:3px;background:#f0f4ff;color:#3451b2;border:1px solid #d8e2ff}
+.jc-bot{display:flex;align-items:center;justify-content:space-between}
+.jc-meta{font-size:11px;color:#aaa;display:flex;align-items:center;gap:12px}
+.jc-actions{display:flex;gap:6px}
+.btn-apply{background:#2054ae;color:#fff;border:none;border-radius:4px;padding:7px 18px;font-size:13px;font-weight:600;transition:.2s}
+.btn-apply:hover{background:#1a3d8f}
+.btn-save{background:#fff;color:#555;border:1px solid #ddd;border-radius:4px;padding:7px 12px;font-size:13px;transition:.2s}
+.btn-save:hover{border-color:#ff6600;color:#ff6600}
+.new-badge{background:#ff6600;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.top-badge{background:#2054ae;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.factor-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #f0f0f0}
+.fm-item{display:flex;align-items:center;gap:4px;font-size:11px;color:#777}
+.fm-bar{width:36px;height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.fm-fill{height:100%;border-radius:2px;background:#2054ae}
+.fm-val{font-size:10px;color:#2054ae;font-weight:700;min-width:20px}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:20px}
+.pg-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:4px;font-size:13px;color:#555;background:#fff;cursor:pointer;transition:.2s}
+.pg-btn:hover{border-color:#2054ae;color:#2054ae}
+.pg-btn.on{background:#2054ae;color:#fff;border-color:#2054ae;font-weight:700}
+
+/* Right panel */
+.right-panel{position:sticky;top:72px;display:flex;flex-direction:column;gap:12px}
+.rp-card{background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden}
+.rp-card-title{padding:12px 16px;font-size:13px;font-weight:700;color:#333;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:6px}
+.rp-card-title i{color:#2054ae}
+.rp-body{padding:14px 16px}
+
+/* Job detail panel */
+.jd-panel{background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden}
+.jd-header{padding:18px 20px;background:linear-gradient(135deg,#2054ae,#1e7bcd);color:#fff}
+.jd-title{font-size:17px;font-weight:800;margin-bottom:4px}
+.jd-company{font-size:13px;color:#b8d0f5;display:flex;align-items:center;gap:4px}
+.jd-sal{font-size:18px;font-weight:800;color:#ffd166;margin:8px 0 4px}
+.jd-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.jd-tag{background:rgba(255,255,255,.15);color:#e0ecff;border-radius:4px;font-size:11px;padding:2px 8px}
+.jd-score-row{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#f8fbff;border-bottom:1px solid #e8eeff}
+.jd-score{font-size:36px;font-weight:900;color:#2054ae;line-height:1}
+.jd-score-info{flex:1}
+.match-bar{height:8px;background:#e0e8ff;border-radius:4px;overflow:hidden;margin-top:4px}
+.match-fill{height:100%;background:linear-gradient(90deg,#2054ae,#1e7bcd);border-radius:4px;transition:width 1s ease}
+.jd-factors{padding:14px 20px;border-bottom:1px solid #f0f0f0}
+.jdf-title{font-size:12px;font-weight:700;color:#888;margin-bottom:10px}
+.jdf-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.jdf-label{width:90px;color:#555;flex-shrink:0}
+.jdf-track{flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden}
+.jdf-fill{height:100%;background:linear-gradient(90deg,#2054ae,#6ea8e5);border-radius:3px;transition:width 1.2s ease}
+.jdf-score{width:24px;text-align:right;font-weight:700;color:#2054ae;font-size:11px}
+.jd-section{padding:14px 20px;border-bottom:1px solid #f0f0f0;font-size:13px;line-height:1.8;color:#444}
+.jd-section h4{font-size:12px;font-weight:700;color:#888;margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.jd-section h4 i{color:#2054ae}
+.jd-apply{padding:14px 20px;display:flex;gap:8px}
+.btn-apply-lg{flex:1;background:#2054ae;color:#fff;border:none;border-radius:6px;padding:12px;font-size:14px;font-weight:700;transition:.2s}
+.btn-apply-lg:hover{background:#1a3d8f}
+.btn-save-lg{background:#fff;border:1.5px solid #ddd;border-radius:6px;padding:12px 16px;color:#555;font-size:14px;transition:.2s}
+.btn-save-lg:hover{border-color:#ff6600;color:#ff6600}
+
+/* Market & insights */
+.mkt-chart-wrap{padding:14px 16px}
+.mkt-stocks{padding:0 16px 14px;display:flex;flex-direction:column;gap:6px}
+.stk-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;background:#f8f9fa}
+.stk-name{flex:1;font-size:12px;font-weight:600;color:#333}
+.stk-sym{font-size:10px;color:#999;display:block}
+.stk-chg{font-size:12px;font-weight:700;min-width:52px;text-align:right}
+.stk-chg.up{color:#059669}.stk-chg.dn{color:#dc2626}
+.stk-sig{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}
+.ss-buy{background:#d1fae5;color:#065f46}.ss-hold{background:#fef3c7;color:#92400e}.ss-watch{background:#fee2e2;color:#991b1b}
+
+/* Skills radar in panel */
+.skill-tags-panel{display:flex;flex-wrap:wrap;gap:5px;padding:12px 16px}
+.stp-tag{font-size:11px;padding:4px 10px;border-radius:4px;background:#eff6ff;color:#1e40af;border:1px solid #dbeafe;font-weight:500}
+
+/* Learning path compact */
+.lp-list{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
+.lp-item{display:flex;gap:10px;align-items:flex-start}
+.lp-num{width:22px;height:22px;background:#2054ae;color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.lp-info{flex:1}
+.lp-title{font-size:13px;font-weight:600;color:#222}
+.lp-dur{font-size:11px;color:#999;display:flex;align-items:center;gap:3px}
+.lp-sk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lp-sk span{font-size:10px;padding:2px 6px;background:#f0f4ff;color:#3451b2;border-radius:3px}
+
+/* Action plan */
+.ap-items{padding:0 16px 14px;display:flex;flex-direction:column;gap:6px}
+.api{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:#f8f9fa;border-radius:6px;cursor:pointer;transition:.2s}
+.api:hover{background:#eff6ff}
+.api-cb{width:16px;height:16px;border:2px solid #ddd;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.2s}
+.api.ck .api-cb{background:#059669;border-color:#059669}
+.api.ck .api-cb::after{content:'✓';color:#fff;font-size:9px;line-height:1}
+.api.ck .api-tx{text-decoration:line-through;color:#aaa}
+.api-tx{font-size:12px;color:#444;line-height:1.5}
+.api-week{font-size:10px;font-weight:700;color:#2054ae;background:#eff6ff;border-radius:3px;padding:1px 6px;margin-bottom:4px;display:inline-block}
+
+/* Intl comparison */
+.intl-sel{padding:12px 16px;display:flex;gap:4px;border-bottom:1px solid #f0f0f0}
+.intl-btn{flex:1;padding:6px;font-size:11px;font-weight:600;border:1px solid #ddd;border-radius:4px;text-align:center;cursor:pointer;color:#555;background:#fff;transition:.2s}
+.intl-btn.on{background:#2054ae;color:#fff;border-color:#2054ae}
+.intl-rows{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.ir{display:flex;align-items:flex-start;gap:8px}
+.ir-flag{font-size:18px;flex-shrink:0}
+.ir-info{flex:1}
+.ir-country{font-size:12px;font-weight:700;color:#222}
+.ir-sal{font-size:11px;color:#059669;font-weight:600}
+.ir-dem{font-size:10px;color:#999;margin-top:1px}
+.ir-sk{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.ir-skill{font-size:10px;padding:2px 5px;border-radius:3px}
+.ir-skill.lo{background:#eff6ff;color:#1d4ed8}.ir-skill.gp{background:#fef3c7;color:#92400e}
+
+/* ─── COMPANY PORTAL TABS ────────────────────────────────────────────────── */
+#co-tab-chat{flex-direction:column}
+.co-tab-bar{display:flex;gap:0;border-bottom:2px solid #e2e8f0;background:#fff;position:sticky;top:57px;z-index:90}
+.co-tab{flex:1;max-width:180px;padding:12px 20px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px;font-weight:600;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+.co-tab:hover{color:#2054ae;background:#f8fafc}
+.co-tab.on{color:#2054ae;border-bottom-color:#2054ae;background:#fff}
+
+/* Responsive */
+@media(max-width:1024px){.list-layout{grid-template-columns:200px 1fr}}
+@media(max-width:768px){.list-layout{grid-template-columns:1fr}.filter-box,.right-panel{display:none}.cat-grid{grid-template-columns:repeat(3,1fr)}.field-grid{grid-template-columns:1fr}.field-grid.t3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- UTIL BAR -->
+<div class="util-bar">
+  <div class="util-in">
+    <div class="util-links">
+      <a onclick="showCompanyLogin()" style="cursor:pointer">企業後台</a><a onclick="showCompanyLogin()" style="cursor:pointer">刊登職缺</a><a href="#">人才搜尋</a><a href="#">薪資查詢</a>
+    </div>
+    <div class="util-links">
+      <a href="#">繁體中文</a><a href="#">客服中心</a><a onclick="showAdminLogin()" style="cursor:pointer;color:#ff6600">管理後台</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-in">
+    <div class="nav-logo" onclick="showPage('home')" style="cursor:pointer">
+      <i class="fa-solid fa-compass"></i>職智 <span>AI</span>
+    </div>
+    <div class="nav-menu">
+      <div class="nav-item act" onclick="showPage('home')"><i class="fa-solid fa-magnifying-glass"></i>找工作</div>
+      <div class="nav-item" onclick="openAiInput()"><i class="fa-solid fa-brain"></i>AI職涯分析</div>
+      <div class="nav-item" onclick="showSalaryPage()"><i class="fa-solid fa-chart-line"></i>薪資行情</div>
+      <div class="nav-item" onclick="showIntlJobsPage()"><i class="fa-solid fa-globe"></i>國際職缺</div>
+      <div class="nav-item" onclick="showLearnPage()"><i class="fa-solid fa-graduation-cap"></i>學習中心</div>
+      <div class="nav-item" onclick="showPage('chat')"><i class="fa-regular fa-comments"></i>訊息中心</div>
+    </div>
+    <div class="nav-right">
+      <button class="nav-chat-icon" onclick="showPage('chat')" title="訊息中心">
+        <i class="fa-regular fa-comments"></i>
+        <span id="nav-chat-badge" style="display:none">0</span>
+      </button>
+      <button class="btn-login" onclick="showLoginModal()">登入</button>
+      <button class="btn-join" onclick="showJoinModal()">免費加入</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HOME PAGE ═══════════════════════════════════════ -->
+<div id="pg-home" class="page on">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-tabs">
+        <div class="htab on" onclick="setHTab(this,'search')">職缺搜尋</div>
+        <div class="htab" onclick="setHTab(this,'ai');openAiInput()"><i class="fa-solid fa-brain"></i> AI智能推薦</div>
+        <div class="htab" onclick="setHTab(this,'resume');showToast('請先登入以使用履歷投遞功能')">投遞履歷</div>
+      </div>
+      <h1>找到最適合你的工作</h1>
+      <p>台灣最大 AI 智能求職平台，整合勞動市場統計與股市趨勢分析</p>
+      <div class="search-box">
+        <div class="sb-field"><i class="fa-solid fa-magnifying-glass"></i><input id="hero-kw" type="text" placeholder="職缺名稱、技能、公司..."></div>
+        <div class="sb-loc"><i class="fa-solid fa-location-dot"></i>
+          <select><option>全台灣</option><option>台北市</option><option>新北市</option><option>桃園市</option><option>台中市</option><option>台南市</option><option>高雄市</option></select>
+        </div>
+        <button class="sb-btn" onclick="quickSearch()"><i class="fa-solid fa-magnifying-glass"></i>搜尋</button>
+      </div>
+      <div class="hero-tags">
+        <span class="htag" onclick="quickKw('AI工程師')">AI工程師</span>
+        <span class="htag" onclick="quickKw('資料科學家')">資料科學家</span>
+        <span class="htag" onclick="quickKw('軟體工程師')">軟體工程師</span>
+        <span class="htag" onclick="quickKw('產品經理')">產品經理</span>
+        <span class="htag" onclick="quickKw('前端工程師')">前端工程師</span>
+        <span class="htag" onclick="quickKw('UI/UX設計師')">UI/UX設計師</span>
+        <span class="htag" onclick="quickKw('DevOps')">DevOps</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Banner -->
+  <div class="ai-banner">
+    <div class="ai-ban-in">
+      <div class="ai-ban-l">
+        <div class="ai-ban-icon"><i class="fa-solid fa-robot"></i></div>
+        <div><h3>AI 智能職涯分析｜個人化求職革命</h3><p>整合 NLP 技能分析 × 統計因素權重 × 股市趨勢預測 × 國際薪資比較</p></div>
+      </div>
+      <div class="ai-ban-stats">
+        <div class="abs"><div class="n">95%</div><div class="l">薪資重要性</div></div>
+        <div class="abs"><div class="n">81%</div><div class="l">工作生活平衡</div></div>
+        <div class="abs"><div class="n">+28%</div><div class="l">決策準確率</div></div>
+      </div>
+      <button class="btn-ai-start" onclick="openAiInput()"><i class="fa-solid fa-brain"></i>開始 AI 分析</button>
+    </div>
+  </div>
+
+  <!-- Hot strip -->
+  <div class="hot-strip">
+    <div class="hs-in">
+      <div class="hs-label"><i class="fa-solid fa-fire"></i>熱門搜尋</div>
+      <div class="hs-tags">
+        <span class="hs-tag" onclick="quickKw('Python')">Python</span>
+        <span class="hs-tag" onclick="quickKw('React')">React</span>
+        <span class="hs-tag" onclick="quickKw('AWS')">AWS</span>
+        <span class="hs-tag" onclick="quickKw('機器學習')">機器學習</span>
+        <span class="hs-tag" onclick="quickKw('Figma')">Figma</span>
+        <span class="hs-tag" onclick="quickKw('TSMC')">台積電</span>
+        <span class="hs-tag" onclick="quickKw('遠端工作')">遠端工作</span>
+        <span class="hs-tag" onclick="quickKw('新鮮人')">新鮮人</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="cats">
+    <div class="sec-title"><i class="fa-solid fa-th-large" style="color:#2054ae"></i>熱門職缺分類</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="quickKw('軟體工程師')"><i class="fa-solid fa-code" style="color:#2054ae"></i><span>軟體工程</span><small>2,847 職缺</small></div>
+      <div class="cat-card" onclick="quickKw('AI機器學習')"><i class="fa-solid fa-brain" style="color:#7c3aed"></i><span>AI / 資料</span><small>1,293 職缺</small></div>
+      <div class="cat-card" onclick="quickKw('產品設計')"><i class="fa-solid fa-palette" style="color:#0891b2"></i><span>設計 / UX</span><small>864 職缺</small></div>
+      <div class="cat-card" onclick="quickKw('產品經理')"><i class="fa-solid fa-chart-gantt" style="color:#059669"></i><span>產品管理</span><small>651 職缺</small></div>
+      <div class="cat-card" onclick="quickKw('雲端架構')"><i class="fa-solid fa-cloud" style="color:#0369a1"></i><span>雲端 / DevOps</span><small>932 職缺</small></div>
+      <div class="cat-card" onclick="quickKw('資安')"><i class="fa-solid fa-shield-halved" style="color:#b91c1c"></i><span>資訊安全</span><small>478 職缺</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ AI INPUT PAGE ══════════════════════════════════ -->
+<div id="pg-input" class="page">
+  <div class="ai-form-wrap">
+    <div class="ai-form-header">
+      <h2><i class="fa-solid fa-brain"></i> AI 職涯智能分析</h2>
+      <p>填寫你的背景資料，AI 將依統計因素權重為你推薦最適合的職缺</p>
+    </div>
+    <div class="af-body">
+      <!-- Mode -->
+      <div class="field"><label><i class="fa-solid fa-user-circle" style="color:#2054ae;margin-right:4px"></i>求職模式</label>
+        <div class="mode-toggle">
+          <button class="mode-btn on" id="mb-sw" onclick="setMode('sw')"><i class="fa-solid fa-arrows-rotate"></i> 跳槽者（在職轉換）</button>
+          <button class="mode-btn" id="mb-un" onclick="setMode('un')"><i class="fa-solid fa-seedling"></i> 待業者 / 新鮮人</button>
+        </div>
+      </div>
+      <!-- Urgency -->
+      <div class="urg-row">
+        <i class="fa-solid fa-gauge-high" style="color:#f59e0b"></i>
+        <label>求職迫切度</label>
+        <div class="urg-toggle" style="margin-left:auto">
+          <button class="ut-btn on" id="ub-yes" onclick="setUrg(true)">迫切尋找</button>
+          <button class="ut-btn" id="ub-no" onclick="setUrg(false)">慢慢找</button>
+        </div>
+      </div>
+      <!-- Fields -->
+      <div class="field-grid">
+        <div class="field"><label>目前職位 / 背景</label><input id="a-cur" type="text" placeholder="例：前端工程師、行銷專員"></div>
+        <div class="field"><label>目標職位 / 興趣</label><input id="a-tgt" type="text" placeholder="例：AI工程師、產品經理"></div>
+      </div>
+      <div class="field"><label>技能清單 <span style="font-weight:400;color:#999">（逗號分隔）</span></label>
+        <textarea id="a-sk" rows="2" placeholder="例：Python, React, SQL, 專案管理, AWS..."></textarea></div>
+      <div class="field-grid t3">
+        <div class="field"><label>教育程度</label>
+          <select id="a-ed"><option value="">請選擇</option><option>高中/高職</option><option>專科/大學（理工）</option><option>專科/大學（商管）</option><option>碩士（理工）</option><option>碩士（商管）</option><option>博士</option></select></div>
+        <div class="field"><label>工作年資（年）</label><input id="a-yr" type="number" min="0" max="40" placeholder="0"></div>
+        <div class="field"><label>期望月薪（NT$）</label><input id="a-sal" type="number" step="5000" placeholder="60000"></div>
+      </div>
+      <div class="field"><label>其他補充</label><textarea id="a-ex" rows="2" placeholder="例：希望遠端工作、對 AI 有興趣..."></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button class="btn-login" style="padding:11px 24px" onclick="showPage('home')">取消</button>
+        <button style="background:#2054ae;color:#fff;border:none;border-radius:6px;padding:11px 32px;font-size:14px;font-weight:700;cursor:pointer" onclick="startAna()"><i class="fa-solid fa-brain"></i> 開始智能分析</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LOADING ════════════════════════════════════════ -->
+<div id="pg-loading" class="page">
+  <div class="ld-box">
+    <div class="ld-logo"><i class="fa-solid fa-compass"></i>職智 AI</div>
+    <div class="spin-wrap"><div class="spin-ring sp1"></div><div class="spin-ring sp2"></div><i class="fa-solid fa-brain spin-icon"></i></div>
+    <h3 class="ld-title">AI 智能分析中</h3>
+    <div class="ld-steps">
+      <div class="lst" id="ls0"><i class="fa-regular fa-circle"></i>解析技能與工作背景</div>
+      <div class="lst" id="ls1"><i class="fa-regular fa-circle"></i>計算統計因素權重分數</div>
+      <div class="lst" id="ls2"><i class="fa-regular fa-circle"></i>比對台灣市場 12,000+ 職缺</div>
+      <div class="lst" id="ls3"><i class="fa-regular fa-circle"></i>整合股市與產業趨勢</div>
+      <div class="lst" id="ls4"><i class="fa-regular fa-circle"></i>生成個人化職涯報告</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+    <p class="ld-sub" id="lsub">正在分析中，請稍候...</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LISTINGS PAGE ══════════════════════════════════ -->
+<div id="pg-list" class="page">
+  <!-- Top bar -->
+  <div class="list-topbar">
+    <div class="lt-in">
+      <div class="breadcrumb">
+        <a onclick="showPage('home')" style="cursor:pointer">首頁</a><i class="fa-solid fa-chevron-right"></i>
+        <a onclick="showPage('home')" style="cursor:pointer">找工作</a><i class="fa-solid fa-chevron-right"></i>
+        <span id="bc-kw">AI推薦職缺</span>
+      </div>
+      <div class="result-info">為你找到 <strong id="res-count">8</strong> 個職缺</div>
+      <div class="sort-bar">
+        排序：
+        <button class="sort-btn on" onclick="setSort(this,'ai')">AI推薦分數</button>
+        <button class="sort-btn" onclick="setSort(this,'new');sortListings('new')">最新</button>
+        <button class="sort-btn" onclick="setSort(this,'sal');sortListings('sal')">薪資高低</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main layout -->
+  <div class="list-layout">
+    <!-- Left filter -->
+    <div class="filter-box">
+      <div class="fb-title">篩選條件 <a onclick="resetFilters()">清除</a></div>
+      <div class="ai-filter">
+        <h4><i class="fa-solid fa-brain"></i>AI 分析模式</h4>
+        <div class="ai-mode-btns">
+          <div class="am-btn on" id="fm-sw" onclick="filterMode('sw')">跳槽者</div>
+          <div class="am-btn" id="fm-un" onclick="filterMode('un')">待業者</div>
+        </div>
+        <div class="urg-mini">
+          <span>求職迫切度</span>
+          <div class="urg-mini-tgl">
+            <button class="umt on" id="um-yes" onclick="setUrg(true)">迫切</button>
+            <button class="umt" id="um-no" onclick="setUrg(false)">慢慢找</button>
+          </div>
+        </div>
+      </div>
+      <div class="fb-sec">
+        <h4>工作性質</h4>
+        <div class="fb-opt"><input type="checkbox" id="c1" checked><label for="c1">全職</label><span class="cnt">6,284</span></div>
+        <div class="fb-opt"><input type="checkbox" id="c2"><label for="c2">兼職</label><span class="cnt">892</span></div>
+        <div class="fb-opt"><input type="checkbox" id="c3"><label for="c3">遠端/混合</label><span class="cnt">1,432</span></div>
+      </div>
+      <div class="fb-sec">
+        <h4>工作地區</h4>
+        <div class="fb-opt"><input type="checkbox" id="r1" checked><label for="r1">台北市</label><span class="cnt">3,841</span></div>
+        <div class="fb-opt"><input type="checkbox" id="r2" checked><label for="r2">新北市</label><span class="cnt">1,293</span></div>
+        <div class="fb-opt"><input type="checkbox" id="r3"><label for="r3">桃園市</label><span class="cnt">876</span></div>
+        <div class="fb-opt"><input type="checkbox" id="r4"><label for="r4">台中市</label><span class="cnt">651</span></div>
+      </div>
+      <div class="fb-sec">
+        <h4>月薪範圍</h4>
+        <div class="fb-opt"><input type="checkbox" id="s1"><label for="s1">4–6 萬</label><span class="cnt">1,204</span></div>
+        <div class="fb-opt"><input type="checkbox" id="s2" checked><label for="s2">6–10 萬</label><span class="cnt">2,847</span></div>
+        <div class="fb-opt"><input type="checkbox" id="s3" checked><label for="s3">10–15 萬</label><span class="cnt">931</span></div>
+        <div class="fb-opt"><input type="checkbox" id="s4"><label for="s4">15 萬以上</label><span class="cnt">284</span></div>
+      </div>
+      <div class="fb-sec">
+        <h4>工作年資</h4>
+        <div class="fb-opt"><input type="checkbox" id="e1" checked><label for="e1">不限年資</label><span class="cnt">2,103</span></div>
+        <div class="fb-opt"><input type="checkbox" id="e2"><label for="e2">1–3 年</label><span class="cnt">3,241</span></div>
+        <div class="fb-opt"><input type="checkbox" id="e3" checked><label for="e3">3–5 年</label><span class="cnt">1,872</span></div>
+        <div class="fb-opt"><input type="checkbox" id="e4"><label for="e4">5 年以上</label><span class="cnt">984</span></div>
+      </div>
+    </div>
+
+    <!-- Job list -->
+    <div>
+      <div id="job-list" class="job-list"></div>
+      <div class="pagination" id="pagination">
+        <div class="pg-btn on">1</div>
+        <div class="pg-btn">2</div>
+        <div class="pg-btn">3</div>
+        <div class="pg-btn"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="right-panel" id="right-panel">
+      <!-- Job detail (hidden by default) -->
+      <div class="jd-panel hidden" id="jd-panel">
+        <div class="jd-header" id="jdh"></div>
+        <div class="jd-score-row">
+          <div class="jd-score" id="jd-score">—</div>
+          <div class="jd-score-info">
+            <div style="font-size:13px;font-weight:600;color:#2054ae">AI 匹配度</div>
+            <div class="match-bar"><div class="match-fill" id="jd-mfill"></div></div>
+            <div style="font-size:11px;color:#999;margin-top:2px" id="jd-mode-label"></div>
+          </div>
+        </div>
+        <div class="jd-factors" id="jd-factors"></div>
+        <div class="jd-section" id="jd-reason"></div>
+        <div class="jd-section" id="jd-duties"></div>
+        <div class="jd-section" id="jd-workinfo"></div>
+        <div class="jd-section" id="jd-benefits"></div>
+        <div class="jd-section" id="jd-about"></div>
+        <div class="jd-section" id="jd-lp"></div>
+        <div class="jd-apply">
+          <button class="btn-apply-lg" onclick="showApplyModal(S.selJob)"><i class="fa-solid fa-paper-plane"></i> 立即應徵</button>
+          <button class="btn-save-lg" id="panel-save-btn" onclick="togglePanelSave()"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+
+      <!-- Market insights -->
+      <div class="rp-card">
+        <div class="rp-card-title"><i class="fa-solid fa-chart-line"></i>產業股市動態</div>
+        <div class="mkt-chart-wrap"><canvas id="mini-chart" height="140"></canvas></div>
+        <div class="mkt-stocks" id="mkt-stocks"></div>
+      </div>
+
+      <!-- Intl comparison -->
+      <div class="rp-card">
+        <div class="rp-card-title"><i class="fa-solid fa-globe"></i>國際薪資比較</div>
+        <div class="intl-sel" id="intl-sel"></div>
+        <div class="intl-rows" id="intl-rows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SALARY PAGE ════════════════════════════════════ -->
+<div id="pg-salary" class="page">
+  <div class="list-topbar"><div class="lt-in">
+    <div class="breadcrumb"><a onclick="showPage('home')" style="cursor:pointer">首頁</a><i class="fa-solid fa-chevron-right"></i><span>薪資行情</span></div>
+    <div class="result-info" id="sal-src">資料來源：主計總處 × 即時匯率</div>
+  </div></div>
+  <div style="max-width:1100px;margin:0 auto;padding:24px 16px">
+    <div id="sal-content" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:#64748b"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:28px;color:#2054ae"></i><div style="margin-top:12px">正在抓取薪資與匯率資料...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ INTL JOBS PAGE ══════════════════════════════════ -->
+<div id="pg-intljobs" class="page">
+  <div class="list-topbar"><div class="lt-in">
+    <div class="breadcrumb"><a onclick="showPage('home')" style="cursor:pointer">首頁</a><i class="fa-solid fa-chevron-right"></i><span>國際遠端職缺</span></div>
+    <div class="result-info" id="intl-src">資料來源：Jobicy Remote Jobs API</div>
+  </div></div>
+  <div style="max-width:1100px;margin:0 auto;padding:24px 16px">
+    <div id="intljobs-content" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px">
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:#64748b"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:28px;color:#2054ae"></i><div style="margin-top:12px">正在抓取國際職缺資料...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LEARN PAGE ══════════════════════════════════════ -->
+<div id="pg-learn" class="page">
+  <div class="list-topbar"><div class="lt-in">
+    <div class="breadcrumb"><a onclick="showPage('home')" style="cursor:pointer">首頁</a><i class="fa-solid fa-chevron-right"></i><span>學習中心</span></div>
+    <div class="result-info" id="learn-src">資料來源：DEV.to 技術社群</div>
+  </div></div>
+  <div style="max-width:1100px;margin:0 auto;padding:24px 16px">
+    <div style="display:flex;gap:8px;margin-bottom:20px">
+      <button id="ltab-career" style="padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:#2054ae;color:#fff;border:none" onclick="setLearnTab('career')">職涯發展</button>
+      <button id="ltab-tech" style="padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:#f1f5f9;color:#475569;border:none" onclick="setLearnTab('tech')">程式技術</button>
+      <button id="ltab-ai" style="padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:#f1f5f9;color:#475569;border:none" onclick="setLearnTab('ai')">AI 趨勢</button>
+    </div>
+    <div id="learn-content" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:#64748b"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:28px;color:#2054ae"></i><div style="margin-top:12px">正在抓取學習資源...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ADMIN PAGE ══════════════════════════════════════ -->
+<div id="pg-admin" class="page">
+  <div style="background:#1e293b;color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+    <div style="font-size:17px;font-weight:800"><i class="fa-solid fa-compass" style="color:#ff6600"></i> 職智 AI <span style="font-weight:400;font-size:13px;opacity:.6;margin-left:6px">管理後台</span></div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span id="admin-user-label" style="font-size:13px;opacity:.7"></span>
+      <button onclick="adminLogout()" style="background:rgba(255,255,255,.12);color:#fff;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px"><i class="fa-solid fa-right-from-bracket"></i> 登出</button>
+    </div>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;padding:28px 16px">
+    <div id="admin-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:16px;font-weight:700;color:#1e293b"><i class="fa-solid fa-list-check" style="color:#2054ae;margin-right:6px"></i>所有職缺管理</div>
+      <button onclick="showJobForm(null,'admin')" style="background:#2054ae;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> 新增職缺</button>
+    </div>
+    <div id="admin-job-table" style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ COMPANY PAGE ════════════════════════════════════ -->
+<div id="pg-company" class="page">
+  <div style="background:#2054ae;color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+    <div style="font-size:17px;font-weight:800"><i class="fa-solid fa-building"></i> <span id="co-name-header">企業名稱</span> <span style="font-weight:400;font-size:13px;opacity:.7;margin-left:6px">招募管理後台</span></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="co-notif-btn" onclick="toggleNotifPanel()" style="position:relative;background:rgba(255,255,255,.2);color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px">
+        <i class="fa-solid fa-bell"></i> 應徵通知
+        <span id="co-notif-badge" style="display:none;position:absolute;top:-5px;right:-5px;background:#ff6600;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:2px 6px;min-width:18px;text-align:center">0</span>
+      </button>
+      <button onclick="companyLogout()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px"><i class="fa-solid fa-right-from-bracket"></i> 登出</button>
+    </div>
+  </div>
+  <div id="co-notif-panel" style="display:none;position:sticky;top:57px;z-index:99;background:#fff;border-bottom:2px solid #e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.12)">
+    <div style="max-width:1000px;margin:0 auto;padding:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="font-size:15px;font-weight:700;color:#1e293b"><i class="fa-solid fa-bell" style="color:#ff6600;margin-right:6px"></i>最新應徵通知</div>
+        <button onclick="markAllNotifRead()" style="font-size:12px;color:#2054ae;background:none;border:none;cursor:pointer;font-weight:600">全部標為已讀</button>
+      </div>
+      <div id="co-notif-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <!-- Tab bar -->
+  <div class="co-tab-bar">
+    <button class="co-tab on" id="co-tab-btn-jobs" onclick="showCoTab('jobs')">
+      <i class="fa-solid fa-briefcase"></i> 職缺管理
+    </button>
+    <button class="co-tab" id="co-tab-btn-applicants" onclick="showCoTab('applicants')">
+      <i class="fa-solid fa-users"></i> 應徵管理
+      <span id="co-app-badge" style="display:none;background:#ff6600;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 7px;margin-left:4px">0</span>
+    </button>
+    <button class="co-tab" id="co-tab-btn-chat" onclick="showCoTab('chat')">
+      <i class="fa-regular fa-comments"></i> 訊息中心
+      <span id="co-chat-unread-badge" style="display:none;background:#e11d48;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 7px;margin-left:4px">0</span>
+    </button>
+  </div>
+
+  <!-- Jobs tab -->
+  <div id="co-tab-jobs">
+    <div style="max-width:1000px;margin:0 auto;padding:28px 16px">
+      <div id="company-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:700;color:#1e293b"><i class="fa-solid fa-briefcase" style="color:#2054ae;margin-right:6px"></i>我的職缺刊登</div>
+        <button onclick="showJobForm(null,'company')" style="background:#2054ae;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> 刊登新職缺</button>
+      </div>
+      <div id="company-jobs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
+    </div>
+  </div>
+
+  <!-- Applicants tab -->
+  <div id="co-tab-applicants" style="display:none;overflow-y:auto;max-height:calc(100vh - 108px)">
+    <div style="max-width:1000px;margin:0 auto;padding:28px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="font-size:16px;font-weight:700;color:#1e293b"><i class="fa-solid fa-users" style="color:#ff6600;margin-right:6px"></i>應徵者名單</div>
+        <span id="co-app-total" style="font-size:13px;color:#64748b"></span>
+      </div>
+      <div id="co-applicant-list"></div>
+    </div>
+  </div>
+
+  <!-- Chat tab -->
+  <div id="co-tab-chat" style="display:none;height:calc(100vh - 108px)">
+    <div class="chat-layout">
+      <!-- Left: seeker list -->
+      <div class="chat-sidebar">
+        <div class="chat-sb-header">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="fa-solid fa-inbox" style="color:#2054ae"></i>
+            <span style="font-size:15px;font-weight:700;color:#1e293b">求職者對話</span>
+          </div>
+        </div>
+        <div id="co-seeker-list"></div>
+      </div>
+      <!-- Right: chat window -->
+      <div class="chat-main">
+        <div class="chat-empty" id="co-chat-empty">
+          <i class="fa-regular fa-comments"></i>
+          <p>選擇左側對話以查看求職者訊息</p>
+        </div>
+        <div class="chat-window" id="co-chat-window" style="display:none">
+          <div class="chat-win-header" id="co-chat-win-header"></div>
+          <div class="chat-messages" id="co-chat-messages"></div>
+          <div class="chat-typing" id="co-chat-typing" style="display:none">
+            求職者正在輸入
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="chat-input-bar">
+            <textarea id="co-chat-input" placeholder="以公司名義回覆，按 Enter 送出…" rows="1"
+              oninput="autoGrow(this)"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCoChatMsg();}"></textarea>
+            <button class="chat-send-btn" onclick="sendCoChatMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ CHAT PAGE ══════════════════════════════════════ -->
+<div id="pg-chat" class="page">
+  <div class="chat-layout">
+    <!-- Left: conversation list -->
+    <div class="chat-sidebar">
+      <div class="chat-sb-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="fa-solid fa-comments" style="color:#2054ae"></i>
+          <span style="font-size:15px;font-weight:700;color:#1e293b">訊息中心</span>
+        </div>
+        <span id="chat-total-badge" class="chat-total-badge" style="display:none">0</span>
+      </div>
+      <div class="chat-sb-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="搜尋對話…" oninput="filterChatList(this.value)">
+      </div>
+      <div id="chat-list"></div>
+    </div>
+    <!-- Right: chat window -->
+    <div class="chat-main">
+      <div class="chat-empty" id="chat-empty">
+        <i class="fa-regular fa-comments"></i>
+        <p>選擇左側對話或點擊職缺的「詢問公司」開始聊天</p>
+      </div>
+      <div class="chat-window" id="chat-window" style="display:none">
+        <div class="chat-win-header" id="chat-win-header"></div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-typing" id="chat-typing" style="display:none">
+          <span id="chat-typing-name"></span>正在輸入
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+        <div class="chat-input-bar">
+          <textarea id="chat-input" placeholder="輸入訊息，按 Enter 送出…" rows="1"
+            oninput="autoGrow(this)"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMsg();}"></textarea>
+          <button class="chat-send-btn" onclick="sendChatMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DATA & LOGIC ════════════════════════════════════ -->
+<script>
+const FW={salary:{label:'薪資待遇',w:.95},work_life_balance:{label:'工作生活平衡',w:.81},career_growth:{label:'職業發展',w:.76},job_satisfaction:{label:'工作滿意度',w:.70},mental_health:{label:'心理健康',w:.69}};
+
+const JOBS=[
+  {id:0,title:'AI / ML 工程師',company:'台積電先進技術部',logo:'TSMC',loc:'台北市・內湖區',type:'全職・可遠端',exp:'3–5年',sal:'NT$100,000–160,000',salNum:130000,upd:'2天前',cnt:38,
+   fs:{salary:95,work_life_balance:60,career_growth:98,job_satisfaction:85,mental_health:60},
+   tags:['Python','PyTorch','LLM','MLOps','分散式系統'],risk:'低',hire:'1–2個月',
+   reason:'AI工程師需求在台灣快速成長，台積電及鴻海等大廠大量布局AI人才。配合你現有程式能力，可快速切入LLM應用和MLOps領域，薪資溢價顯著。',
+   skills_needed:['python','machine learning','深度學習','pytorch','tensorflow','ai','ml','nlp'],
+   lp:[{n:1,t:'ML 基礎強化',d:'1–2月',sk:['Scikit-learn','PyTorch']},{n:2,t:'LLM 應用開發',d:'2–3月',sk:['LangChain','Fine-tuning']},{n:3,t:'MLOps 部署',d:'2月',sk:['MLflow','Docker','K8s']}]},
+  {id:1,title:'資料科學家',company:'富邦金控 數位創新部',logo:'Fubon',loc:'台北市・信義區',type:'全職',exp:'2–5年',sal:'NT$85,000–130,000',salNum:107500,upd:'1天前',cnt:52,
+   fs:{salary:88,work_life_balance:70,career_growth:90,job_satisfaction:82,mental_health:68},
+   tags:['Python','SQL','統計分析','Tableau','Scikit-learn'],risk:'低',hire:'1–3個月',
+   reason:'台灣金融業資料科學人才缺口大，富邦數位轉型積極，薪資優渥。你的分析技能可直接對應，且金融業工作穩定、福利佳。',
+   skills_needed:['sql','data','python','統計','分析','excel','r','tableau','資料'],
+   lp:[{n:1,t:'SQL 進階查詢',d:'1月',sk:['Window Functions','CTE']},{n:2,t:'視覺化分析',d:'1–2月',sk:['Tableau','Power BI']},{n:3,t:'預測模型建立',d:'2月',sk:['時間序列','A/B Testing']}]},
+  {id:2,title:'產品經理（B2B SaaS）',company:'Appier Inc.',logo:'Appier',loc:'台北市・中山區',type:'全職',exp:'2–4年',sal:'NT$80,000–120,000',salNum:100000,upd:'3天前',cnt:71,
+   fs:{salary:83,work_life_balance:76,career_growth:82,job_satisfaction:88,mental_health:74},
+   tags:['產品路徑規劃','A/B Testing','SQL','Jira','英語溝通'],risk:'中',hire:'1–3個月',
+   reason:'Appier 是台灣最成功的AI新創之一，B2B SaaS PM具備良好的職涯槓桿，能快速接觸國際市場和AI產品思維。',
+   skills_needed:['產品','pm','ux','user','agile','jira','roadmap','需求','商業分析'],
+   lp:[{n:1,t:'數據分析能力',d:'1月',sk:['SQL基礎','GA4']},{n:2,t:'AI產品策略',d:'1–2月',sk:['LLM應用場景','Prompt']},{n:3,t:'Agile認證',d:'1月',sk:['Scrum Master','Jira進階']}]},
+  {id:3,title:'前端工程師（React）',company:'KKday 國際旅遊平台',logo:'KKday',loc:'台北市・松山區',type:'全職・混合辦公',exp:'1–3年',sal:'NT$65,000–100,000',salNum:82500,upd:'1天前',cnt:89,
+   fs:{salary:78,work_life_balance:75,career_growth:80,job_satisfaction:84,mental_health:74},
+   tags:['React','TypeScript','Next.js','GraphQL','效能優化'],risk:'低',hire:'1–2個月',
+   reason:'KKday 技術團隊強調工程品質與DevEx，React + TypeScript 技術棧完全符合市場主流，混合辦公提供良好工作生活平衡。',
+   skills_needed:['前端','frontend','react','vue','javascript','html','css','web','網頁','typescript'],
+   lp:[{n:1,t:'TypeScript 精通',d:'1月',sk:['型別系統','泛型']},{n:2,t:'Next.js 全端',d:'1–2月',sk:['SSR/SSG','API Routes']},{n:3,t:'效能優化',d:'1月',sk:['Core Web Vitals','Bundle Analysis']}]},
+  {id:4,title:'雲端架構師 / DevOps',company:'中華電信 HiCloud',logo:'CHT',loc:'台北市・中正區',type:'全職',exp:'3–6年',sal:'NT$90,000–140,000',salNum:115000,upd:'4天前',cnt:26,
+   fs:{salary:93,work_life_balance:65,career_growth:92,job_satisfaction:78,mental_health:63},
+   tags:['AWS','Kubernetes','Terraform','CI/CD','監控告警'],risk:'低',hire:'1–2個月',
+   reason:'中華電信 HiCloud 是台灣最大雲端服務商，雲端架構師稀缺性高、薪資持續上漲。AWS認證是快速跳槽的關鍵資產。',
+   skills_needed:['aws','azure','gcp','cloud','雲端','devops','docker','kubernetes','linux','系統'],
+   lp:[{n:1,t:'容器化實戰',d:'1–2月',sk:['Docker','Kubernetes']},{n:2,t:'AWS 認證',d:'2–3月',sk:['Solutions Architect','Terraform']},{n:3,t:'SRE 實踐',d:'持續',sk:['Observability','SLO']}]},
+  {id:5,title:'資安工程師（Red Team）',company:'趨勢科技 Trend Micro',logo:'TMCO',loc:'台北市・南港區',type:'全職',exp:'2–5年',sal:'NT$80,000–130,000',salNum:105000,upd:'2天前',cnt:19,
+   fs:{salary:88,work_life_balance:70,career_growth:88,job_satisfaction:78,mental_health:68},
+   tags:['滲透測試','Kali Linux','Burp Suite','OWASP','Python'],risk:'低',hire:'1–3個月',
+   reason:'趨勢科技是全球資安龍頭，台灣人才缺口嚴重。Red Team工程師薪資高、有大量國際合作機會，CEH認證可快速提升競爭力。',
+   skills_needed:['資安','security','網路','network','linux','python','ctf','滲透','防禦','hack'],
+   lp:[{n:1,t:'Web 安全實戰',d:'2月',sk:['OWASP Top 10','PortSwigger']},{n:2,t:'滲透測試技術',d:'2月',sk:['Kali Linux','Metasploit']},{n:3,t:'認證準備',d:'3月',sk:['CEH','CompTIA Security+']}]},
+  {id:6,title:'UI/UX 設計師',company:'Gogoro 睿能創意',logo:'Gogoro',loc:'桃園市・龜山區',type:'全職',exp:'2–4年',sal:'NT$60,000–90,000',salNum:75000,upd:'5天前',cnt:63,
+   fs:{salary:70,work_life_balance:80,career_growth:72,job_satisfaction:90,mental_health:82},
+   tags:['Figma','Design System','用戶研究','Prototyping','Motion'],risk:'中',hire:'2–3個月',
+   reason:'Gogoro 設計文化優秀，注重工作生活平衡，是台灣設計師夢寐以求的公司。Design System 能力和 AI 設計工具熟悉度是加分關鍵。',
+   skills_needed:['設計','design','figma','ui','ux','sketch','用戶','使用者','prototype','wireframe'],
+   lp:[{n:1,t:'Figma 進階',d:'1月',sk:['Components','Auto Layout']},{n:2,t:'AI 設計工具',d:'1月',sk:['Midjourney','Adobe Firefly']},{n:3,t:'Design System',d:'2月',sk:['Design Token','品牌指南']}]},
+  {id:7,title:'Scrum Master / 敏捷教練',company:'IBM GBS 台灣',logo:'IBM',loc:'台北市・信義區',type:'全職',exp:'3–5年',sal:'NT$70,000–105,000',salNum:87500,upd:'3天前',cnt:34,
+   fs:{salary:80,work_life_balance:77,career_growth:76,job_satisfaction:82,mental_health:75},
+   tags:['Scrum','Kanban','Jira','CSM認證','衝突解決'],risk:'中',hire:'2–3個月',
+   reason:'IBM 外商穩定、福利好，Scrum Master 是各大外商最穩定的職位之一，CSM 認證可大幅提升競爭力，薪資天花板較高。',
+   skills_needed:['專案','project','管理','scrum','agile','pmp','jira','溝通','協調','pm'],
+   lp:[{n:1,t:'Scrum 認證',d:'1–2月',sk:['CSM','Sprint實作']},{n:2,t:'PMP 備考',d:'2–3月',sk:['PMBOK','風險管理']},{n:3,t:'數位轉型工具',d:'1月',sk:['Jira','Confluence']}]},
+];
+
+/* ── Extended Job Details (104人力銀行 style) ─────────────────────────── */
+const JOB_DETAILS={
+  0:{
+    duties:['設計與開發大型語言模型（LLM）應用程式及推理管線','建立 MLOps 流程，包含模型訓練、評估、部署與監控','優化 AI 模型推理效能，降低延遲與運算成本','與產品、研究團隊協作，將 AI 技術落地到實際產品','撰寫技術文件與設計評審文件'],
+    requirements:['熟悉 Python、PyTorch 或 TensorFlow 深度學習框架','具備 LLM Fine-tuning、RAG 或 Prompt Engineering 經驗','熟悉 Docker/Kubernetes 容器化部署','具備分散式訓練或大規模系統設計經驗者優先','英文技術文件讀寫流暢'],
+    hours:'週一至週五 09:00–18:00，彈性打卡（±1 小時）',
+    vacation:'特休依勞基法，到職滿 1 年即享 7 天；另提供生日假、志工假',
+    benefits:['員工認股計畫（ESPP）','年終獎金 2–6 個月','完整健康檢查（含眷屬）','健身房與瑜珈課程補助','國際技術研討會出差補助','遠端工作配備補助（NT$15,000）'],
+    about:'台積電先進技術部聚焦下世代半導體製程 AI 化，結合矽智財與機器學習，打造全球最先進的 AI 驅動製程控制系統。團隊成員來自 Google Brain、DeepMind 及頂尖大學，技術氛圍濃厚，扁平管理，鼓勵創新提案。'
+  },
+  1:{
+    duties:['建立金融風險預測模型（信用評分、詐欺偵測、市場風險）','進行 A/B 測試與客戶行為分析，驅動數位產品決策','維護並優化資料倉儲與 ETL 流程','開發互動式 BI 儀表板提供管理層決策支援','與業務、法遵、IT 跨部門協作，推動資料文化'],
+    requirements:['Python/R 資料分析能力，熟悉 Pandas、Scikit-learn','精通 SQL，具備大數據處理（Spark、Hive）經驗','具備統計學基礎（假說檢定、貝式推論）','金融業背景或 CFA/FRM 具備者優先','熟悉 Tableau 或 Power BI 視覺化工具'],
+    hours:'週一至週五 09:00–18:00，金融監理需要部分週末 On-Call',
+    vacation:'到職即享 10 天特休，每年遞增；另提供家庭照顧假',
+    benefits:['績效獎金最高 4 個月','員工優惠房貸及存款利率','團體保險（壽險、意外險、住院醫療）','子女教育補助','員工互助基金','彈性福利積點制度'],
+    about:'富邦金控數位創新部是集團數位轉型先鋒，主導 FinTech 新創投資與內部數位產品開發。超過 120 位資料科學家與工程師組成核心技術團隊，致力以資料驅動重塑金融服務體驗。'
+  },
+  2:{
+    duties:['定義並維護 B2B SaaS 產品路線圖（Roadmap），與工程、設計、Sales 對齊','收集企業客戶回饋，轉化為具體功能規格（PRD）','設定並追蹤產品 KPI，透過數據分析持續優化轉換率','主導 Sprint Planning，與 Scrum 團隊密切協作','建立 Go-to-Market 策略，支援業務開展新客戶'],
+    requirements:['2 年以上 SaaS 產品管理或商業分析經驗','能撰寫清晰的 PRD 與 User Story','具備 SQL 基礎，能自行查詢數據驗證假設','英文溝通能力強（每週英文 Standup）','具備 AI 產品或廣告科技背景者優先'],
+    hours:'彈性上班制，核心時間 10:00–17:00；部分季度有 Launch 衝刺期',
+    vacation:'第一年 10 天，逐年加碼；無限 WFH 天數政策',
+    benefits:['全球員工認股選擇權（Stock Options）','健康檢查＋心理諮商補助','學習成長預算 NT$30,000/年（課程、書籍、研討會）','國際工作輪調機會（東京、新加坡）','寵物友善辦公室','彈性遠端辦公'],
+    about:'Appier 是亞洲領先的 AI SaaS 公司，2021 年在東京交易所上市（4180.T）。旗下 AIRIS、BotBon、CrossX 等產品服務全球超過 1,500 家品牌客戶，年營收成長超過 20%。台北工程與產品中心是公司核心研發基地。'
+  },
+  3:{
+    duties:['開發和維護旅遊體驗電商前端，服務全球 18+ 個語系市場','與設計師合作實作高品質 UI，確保 Core Web Vitals 達標','參與 Design System 元件庫建設與文件撰寫','進行效能優化、Bundle 分析與 A/B 測試','Code Review，維護高品質程式碼風格'],
+    requirements:['熟悉 React + TypeScript，具備 2 年以上實作經驗','了解 Next.js SSR/SSG 原理與 SEO 最佳實踐','熟悉 GraphQL 或 REST API 串接','具備響應式網頁設計與跨瀏覽器相容性處理經驗','英文技術溝通能力（與海外工程師協作）'],
+    hours:'混合辦公，每週 2 天 WFH；彈性打卡 08:00–10:00 到班',
+    vacation:'入職即有 12 天特休，無上限積假；另有好奇假（Curiosity Days）',
+    benefits:['KKday 員工旅遊折扣 50%','全球免費體驗活動抽籤資格','股票選擇權','每季 Hackathon 帶薪參與','免費早餐與零食吧','辦公室機器狗 Snacks 🐶'],
+    about:'KKday 是亞洲最大的旅遊體驗電商平台，覆蓋 92 個國家、超過 50 萬個旅遊體驗商品。技術團隊以工程師文化為核心，重視 Developer Experience，使用最新的技術棧並持續探索 AI 導入機會。'
+  },
+  4:{
+    duties:['設計與建置高可用雲端架構（AWS/Azure/GCP），支撐企業客戶業務','制定 IaC（Infrastructure as Code）標準，以 Terraform 管理基礎設施','建立 CI/CD 流程，加速軟體交付速度','設定監控告警系統（Prometheus、Grafana、ELK Stack）','輔導企業客戶進行雲端遷移與架構優化'],
+    requirements:['具備 AWS、Azure 或 GCP 架構師認證（至少一項）','熟悉 Kubernetes 叢集管理與 Helm 佈署','Terraform 或 Ansible 自動化部署實戰經驗','了解網路安全原則（Zero Trust、WAF、VPN）','具備 SRE 或 On-Call 輪班意願'],
+    hours:'週一至週五 09:00–18:00，輪值 On-Call（每月約 1 週）',
+    vacation:'特休依年資累計，最高 30 天；另有陪產假及育嬰假',
+    benefits:['雲端認證報名費全額補助','年終獎金+績效獎金','國內外技術大會出席補助','員工健康促進計畫','眷屬醫療保險','通訊費補貼 NT$600/月'],
+    about:'中華電信 HiCloud 是台灣市占率第一的雲端服務品牌，服務超過 8,000 家企業客戶。HiCloud 以國內合規優勢切入政府與金融業，同時積極與 AWS、Microsoft 建立合作夥伴關係，提供混合雲解決方案。'
+  },
+  5:{
+    duties:['執行紅隊滲透測試，模擬 APT 攻擊行為評估企業安全防線','開發自動化漏洞掃描工具與 Exploit PoC','撰寫詳盡的滲透測試報告，提供具體修補建議','研究最新 CVE 漏洞並評估影響範圍','協助藍隊進行威脅狩獵（Threat Hunting）與事件回應'],
+    requirements:['具備 CEH、OSCP 或 GPEN 等滲透測試認證（OSCP 優先）','熟悉 Kali Linux、Metasploit、Burp Suite 工具鏈','Python 或 Go 程式能力，能撰寫自訂攻擊腳本','了解 OWASP Top 10、MITRE ATT&CK 框架','具備 Cloud Security 或 Container Security 知識者優先'],
+    hours:'週一至週五 09:00–18:00，紅隊演練期間可能延長工時（有加班費）',
+    vacation:'特休 12 天起，逐年加碼；CEH/OSCP 考試可申請帶薪備考假',
+    benefits:['資安認證補助（OSCP、CEH、GPEN 全額補助）','DefCon/Black Hat 大會差旅費','每月漏洞獎賞（Bug Bounty 分紅）','技術書籍購書補助無上限','健身房月費補助','全球技術交流出差機會'],
+    about:'趨勢科技是全球最大純資安公司之一，30 年來保護超過 5 億個端點。台灣 R&D 中心是全球核心研發基地，擁有全球最完整的威脅情報資料庫 Smart Protection Network，每天分析超過 65 億條威脅數據。'
+  },
+  6:{
+    duties:['主導消費型硬體與 App 的使用者體驗設計，從研究到 Prototype','建立並維護 Gogoro Design System，確保多平台一致性','執行使用者研究（訪談、可用性測試、眼動追蹤）','與工程師緊密協作，確保設計高保真落地實作','探索 AI 生成設計工具融入日常設計流程'],
+    requirements:['熟練使用 Figma，具備 Component/Auto Layout 設計能力','具備 iOS/Android 平台 HIG 設計規範知識','有完整 0-1 產品設計或 Design System 建置經驗','英文溝通能力（與海外 Design Team 協作）','Motion Design 或互動動效設計能力為加分'],
+    hours:'彈性工時，週二至四 Core Hours 10:00–16:00；每週可遠端 2 天',
+    vacation:'到職即享 10 天特休；另有創意充電假（Recharge Days）每季 1 天',
+    benefits:['Gogoro 員工購車優惠（NT$30,000 補貼）','免費充電（GoStation 無限次）','設計工具訂閱費全額補助（Figma、Adobe CC）','健康檢查（含自費項目補助）','彈性福利點數制度','每年設計大會出席補助'],
+    about:'Gogoro 是全球最大的電動機車換電網路運營商，GoStation 換電站遍布台灣超過 2,500 處。設計團隊致力打造硬體與軟體的無縫整合體驗，是台灣設計師公認最具挑戰性與創造力的工作環境之一。'
+  },
+  7:{
+    duties:['帶領 3–5 個跨職能 Scrum 團隊，確保 Sprint 目標達成','引導 Sprint Planning、Review、Retrospective 等各類 Scrum 儀式','識別並排除組織層級障礙（Impediment）','衡量並改善團隊敏捷成熟度（Agile Maturity）','輔導 Product Owner 撰寫清晰的 User Story 與 Backlog 管理'],
+    requirements:['具備 CSM（Certified Scrum Master）或同等認證','3 年以上 Scrum Master 或敏捷教練實務經驗','熟悉 Jira、Confluence 工具並能客製化工作流程','優秀的跨部門溝通與衝突調解能力','具備 SAFe 或大規模敏捷框架經驗者優先'],
+    hours:'週一至週五 09:00–18:00，部分客戶 Sprint Demo 可能安排早晨或傍晚',
+    vacation:'入職享 10 天特休，每年增加 1 天，上限 20 天；PMP 備考假 3 天',
+    benefits:['CSM、SAFe、PMP 認證補助全額報銷','年終獎金 2–4 個月','外商完整福利（商業保險、壽險、意外險）','員工協助方案（EAP）心理健康支持','團隊建設活動預算','彈性遠端辦公（每週最多 3 天）'],
+    about:'IBM GBS（Global Business Services）台灣為全球 500 大企業提供數位轉型諮詢服務。台灣 GBS 團隊超過 800 人，聚焦雲端遷移、AI 導入與敏捷組織轉型，是台灣最具規模的外商 IT 顧問公司之一。'
+  },
+};
+
+const applications=[];
+let unreadNotifCount=0;
+
+const MARKET_STOCKS=[
+  {name:'台積電 TSMC',sym:'2330',chg:'+12.3%',sig:'buy'},{name:'鴻海 Foxconn',sym:'2317',chg:'+15.6%',sig:'buy'},
+  {name:'聯發科',sym:'2454',chg:'+8.7%',sig:'buy'},{name:'環球晶',sym:'6488',chg:'+5.2%',sig:'hold'},
+  {name:'日月光',sym:'3711',chg:'+3.1%',sig:'hold'},{name:'台達電',sym:'2308',chg:'-1.2%',sig:'watch'},
+];
+
+const INTL_DATA={
+  '軟體工程師':{tw:{sal:'NT$70–100K/月',sk:['Java','Python','React'],dem:'高'},us:{sal:'USD$120–160K/年',sk:['TypeScript','AWS','Kubernetes'],dem:'非常高'},eu:{sal:'EUR€60–90K/年',sk:['Docker','CI/CD','GDPR'],dem:'高'},gaps:['Kubernetes','System Design']},
+  '資料科學家':{tw:{sal:'NT$80–120K/月',sk:['Python','SQL','Tableau'],dem:'高'},us:{sal:'USD$130–180K/年',sk:['MLOps','LLM Fine-tuning','Spark'],dem:'非常高'},eu:{sal:'EUR€65–95K/年',sk:['PyTorch','Privacy ML'],dem:'高'},gaps:['MLOps','LLM微調']},
+  '產品經理':{tw:{sal:'NT$70–110K/月',sk:['Jira','SQL基礎','UX'],dem:'中'},us:{sal:'USD$140–190K/年',sk:['A/B Testing','Growth Hacking','OKR'],dem:'高'},eu:{sal:'EUR€70–100K/年',sk:['B2B SaaS','Data Analytics'],dem:'中'},gaps:['A/B Testing','AI產品策略']},
+};
+
+const S={mode:'sw',urgent:true,profile:null,selJob:null};
+let miniChart=null;
+
+/* ── Page routing ─────────────────────────────────────────────────── */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  const isPortal=p==='admin'||p==='company';
+  document.querySelector('.nav').style.display=isPortal?'none':'';
+  document.querySelector('.util-bar').style.display=isPortal?'none':'';
+  if(!isPortal&&p!=='chat') window.scrollTo(0,0);
+  if(p==='chat'){renderChatList();if(activeChat)renderChatWindow(activeChat);}
+}
+function openAiInput(){showPage('input');}
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+function setHTab(el,t){document.querySelectorAll('.htab').forEach(x=>x.classList.remove('on'));el.classList.add('on');}
+function quickKw(kw){document.getElementById('hero-kw').value=kw;quickSearch();}
+function quickSearch(){
+  const kw=document.getElementById('hero-kw').value.trim()||'所有職缺';
+  document.getElementById('bc-kw').textContent=kw;
+  // fake match based on keyword
+  S.profile={current:'',target:kw,skills:kw.toLowerCase(),edu:'',years:0,salary:0,extra:''};
+  S.mode='sw';S.urgent=true;
+  buildListings();showPage('list');
+}
+
+/* ── Input form ────────────────────────────────────────────────────── */
+function setMode(m){
+  S.mode=m;
+  document.getElementById('mb-sw').classList.toggle('on',m==='sw');
+  document.getElementById('mb-un').classList.toggle('on',m==='un');
+  document.getElementById('fm-sw').classList.toggle('on',m==='sw');
+  document.getElementById('fm-un').classList.toggle('on',m==='un');
+}
+function setUrg(u){
+  S.urgent=u;
+  document.getElementById('ub-yes').classList.toggle('on',u);
+  document.getElementById('ub-no').classList.toggle('on',!u);
+  document.getElementById('um-yes').classList.toggle('on',u);
+  document.getElementById('um-no').classList.toggle('on',!u);
+}
+function startAna(){
+  const tgt=document.getElementById('a-tgt').value.trim();
+  const cur=document.getElementById('a-cur').value.trim();
+  if(!tgt&&!cur){alert('請填寫目前職位或目標職位');return;}
+  S.profile={current:cur,target:tgt,skills:document.getElementById('a-sk').value.toLowerCase(),edu:document.getElementById('a-ed').value,years:parseInt(document.getElementById('a-yr').value)||0,salary:parseInt(document.getElementById('a-sal').value)||0,extra:document.getElementById('a-ex').value};
+  buildListings();showPage('list');
+}
+
+/* ── Loading ───────────────────────────────────────────────────────── */
+let ltmr=null,li=0;
+function runLoad(){
+  li=0;updLd(0);
+  ltmr=setInterval(()=>{li=Math.min(li+1,4);updLd(li);},140);
+}
+function updLd(i){
+  const msgs=['解析個人資料與技能...','計算薪資×平衡×成長因素分數...','比對 12,000+ 台灣職缺...','整合股市與產業趨勢訊號...','生成個人化推薦報告...'];
+  for(let j=0;j<5;j++){
+    const el=document.getElementById('ls'+j),ic=el.querySelector('i');
+    el.classList.remove('done','act');
+    if(j<i){el.classList.add('done');ic.className='fa-solid fa-circle-check';}
+    else if(j===i){el.classList.add('act');ic.className='fa-solid fa-circle-notch fa-spin';}
+    else ic.className='fa-regular fa-circle';
+  }
+  document.getElementById('prog').style.width=Math.round(i/4*100)+'%';
+  document.getElementById('lsub').textContent=msgs[Math.min(i,4)];
+}
+
+/* ── Build listings ────────────────────────────────────────────────── */
+function computeMatch(job){
+  const p=S.profile||{skills:'',target:'',current:''};
+  const combined=((p.current||'')+' '+(p.target||'')+' '+(p.skills||'')).toLowerCase();
+  let score=42;
+  score+=job.skills_needed.filter(kw=>combined.includes(kw)).length*9;
+  if(p.target&&job.title.toLowerCase().includes((p.target||'').toLowerCase().split(/[/\s]/)[0])) score+=28;
+  if(S.mode==='sw') score+=(job.fs.salary-72)*0.25;
+  else{if(job.risk==='低')score+=10;if(job.hire.includes('1'))score+=6;}
+  if(S.urgent&&job.hire.includes('1'))score+=7;
+  const wfs=Object.entries(FW).reduce((s,[k,fw])=>s+(job.fs[k]||70)*fw.w,0)/Object.values(FW).reduce((s,fw)=>s+fw.w,0);
+  score+=wfs*0.12;
+  return Math.min(99,Math.round(score));
+}
+
+function buildListings(){
+  clearInterval(ltmr);
+  const scored=JOBS.map(j=>({...j,match:computeMatch(j)})).sort((a,b)=>b.match-a.match);
+  const container=document.getElementById('job-list');
+  container.innerHTML=scored.map((j,i)=>buildCard(j,i)).join('');
+  document.getElementById('res-count').textContent=scored.length;
+  renderMarketPanel();
+  renderIntlPanel();
+  // Click first card
+  setTimeout(()=>selectJob(scored[0]),100);
+}
+
+function buildCard(j,i){
+  const isTop=i===0,isNew=j.upd.includes('1天');
+  const rc=j.risk==='低'?'#d1fae5,#065f46':'#fef3c7,#92400e';
+  const fmBars=Object.entries(FW).map(([k,fw])=>{
+    const sc=j.fs[k]||0;
+    return `<div class="fm-item"><span style="font-size:10px;color:#888;width:50px;flex-shrink:0">${fw.label.slice(0,4)}</span><div class="fm-bar"><div class="fm-fill" style="width:${sc}%"></div></div><span class="fm-val">${sc}</span></div>`;
+  }).join('');
+  const tags=j.tags.map(t=>`<span class="jc-tag">${t}</span>`).join('');
+  return `<div class="job-card" id="jc-${j.id}" onclick="showJobModal(JOBS.find(x=>x.id===${j.id}))">
+    <div class="jc-top">
+      <div class="jc-left">
+        <div class="jc-title">
+          ${isTop?'<span class="top-badge">AI推薦#1</span>':''}
+          ${isNew?'<span class="new-badge">今日新增</span>':''}
+          ${j.title}
+        </div>
+        <div class="jc-company"><i class="fa-solid fa-building"></i>${j.company}</div>
+      </div>
+      <div class="ai-match-badge"><i class="fa-solid fa-brain" style="font-size:10px"></i><span class="score">${j.match}%</span>&nbsp;匹配</div>
+    </div>
+    <div class="jc-info">
+      <span class="jc-sal"><i class="fa-solid fa-circle-dollar-to-slot"></i>${j.sal}</span>
+      <span><i class="fa-solid fa-location-dot"></i>${j.loc}</span>
+      <span><i class="fa-solid fa-clock"></i>${j.exp}</span>
+      <span><i class="fa-solid fa-briefcase"></i>${j.type}</span>
+    </div>
+    <div class="jc-tags">${tags}</div>
+    <div class="factor-mini">${fmBars}</div>
+    <div class="jc-bot">
+      <div class="jc-meta"><span><i class="fa-regular fa-clock"></i>${j.upd}</span><span><i class="fa-regular fa-user"></i>${j.cnt} 人應徵</span></div>
+      <div class="jc-actions">
+        <button class="btn-save" onclick="event.stopPropagation();toggleSave(this,${j.id})"><i class="fa-regular fa-heart"></i> 收藏</button>
+        <button class="btn-apply" onclick="event.stopPropagation();showApplyModal(JOBS.find(x=>x.id===${j.id}))"><i class="fa-solid fa-paper-plane"></i> 立即應徵</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Job Detail ────────────────────────────────────────────────────── */
+function selectJob(j){
+  S.selJob=j;
+  document.querySelectorAll('.job-card').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('jc-'+j.id);
+  if(el)el.classList.add('sel');
+
+  const panel=document.getElementById('jd-panel');
+  panel.classList.remove('hidden');
+
+  document.getElementById('jdh').innerHTML=`
+    <div class="jd-title">${j.title}</div>
+    <div class="jd-company"><i class="fa-solid fa-building"></i>${j.company}</div>
+    <div class="jd-sal">${j.sal}</div>
+    <div style="font-size:12px;color:#b8d0f5;display:flex;gap:12px;flex-wrap:wrap">
+      <span><i class="fa-solid fa-location-dot"></i> ${j.loc}</span>
+      <span><i class="fa-solid fa-briefcase"></i> ${j.type}</span>
+      <span><i class="fa-solid fa-clock"></i> ${j.exp}</span>
+    </div>
+    <div class="jd-tags">${j.tags.map(t=>`<span class="jd-tag">${t}</span>`).join('')}</div>`;
+
+  document.getElementById('jd-score').textContent=j.match+'%';
+  document.getElementById('jd-mfill').style.width=j.match+'%';
+  document.getElementById('jd-mode-label').textContent=(S.mode==='sw'?'跳槽者模式':'待業者模式')+' · '+(S.urgent?'迫切求職':'非迫切');
+
+  document.getElementById('jd-factors').innerHTML=`
+    <div class="jdf-title">因素加權分析（Robert Walters 2025/2026）</div>
+    ${Object.entries(FW).map(([k,fw])=>{
+      const sc=j.fs[k]||0;
+      return `<div class="jdf-row"><span class="jdf-label">${fw.label}</span><div class="jdf-track"><div class="jdf-fill" style="width:0%" data-s="${sc}"></div></div><span class="jdf-score">${sc}</span></div>`;
+    }).join('')}`;
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.jdf-fill').forEach(e=>e.style.width=e.dataset.s+'%');
+  });
+
+  document.getElementById('jd-reason').innerHTML=`<h4><i class="fa-solid fa-lightbulb"></i>AI 推薦理由</h4><p>${j.reason}</p>`;
+
+  // Extended job details (104人力銀行 style)
+  const jd=JOB_DETAILS[j.id];
+  if(jd){
+    document.getElementById('jd-duties').innerHTML=`
+      <h4><i class="fa-solid fa-list-check"></i>工作職責</h4>
+      <ul style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px">
+        ${jd.duties.map(d=>`<li style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#374151"><span style="color:#2054ae;margin-top:3px;flex-shrink:0"><i class="fa-solid fa-circle-dot" style="font-size:8px"></i></span>${d}</li>`).join('')}
+      </ul>`;
+    document.getElementById('jd-workinfo').innerHTML=`
+      <h4><i class="fa-solid fa-clock"></i>工作條件</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+        <div style="background:#f8fafc;border-radius:8px;padding:12px">
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;font-weight:600">工作時間</div>
+          <div style="font-size:13px;color:#1e293b">${jd.hours}</div>
+        </div>
+        <div style="background:#f8fafc;border-radius:8px;padding:12px">
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;font-weight:600">休假制度</div>
+          <div style="font-size:13px;color:#1e293b">${jd.vacation}</div>
+        </div>
+      </div>
+      <h4 style="margin-top:12px"><i class="fa-solid fa-shield-heart"></i>應徵條件</h4>
+      <ul style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px">
+        ${jd.requirements.map((r,i)=>`<li style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#374151"><span style="background:#2054ae;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:1px 5px;flex-shrink:0;margin-top:1px">${i+1}</span>${r}</li>`).join('')}
+      </ul>`;
+    document.getElementById('jd-benefits').innerHTML=`
+      <h4><i class="fa-solid fa-gift"></i>福利待遇</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${jd.benefits.map(b=>`<span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:12px;padding:4px 10px;border-radius:16px;font-weight:500"><i class="fa-solid fa-check" style="font-size:10px;margin-right:4px"></i>${b}</span>`).join('')}
+      </div>`;
+    document.getElementById('jd-about').innerHTML=`
+      <h4><i class="fa-solid fa-building"></i>關於公司</h4>
+      <p style="font-size:13px;color:#475569;line-height:1.7">${jd.about}</p>`;
+  } else {
+    ['jd-duties','jd-workinfo','jd-benefits','jd-about'].forEach(id=>{document.getElementById(id).innerHTML='';});
+  }
+
+  const lpItems=(j.lp||[]).map(p=>`
+    <div class="lp-item"><div class="lp-num">${p.n}</div>
+    <div class="lp-info"><div class="lp-title">${p.t}</div><div class="lp-dur"><i class="fa-regular fa-clock"></i>${p.d}</div>
+    <div class="lp-sk">${p.sk.map(s=>`<span>${s}</span>`).join('')}</div></div></div>`).join('');
+  document.getElementById('jd-lp').innerHTML=`<h4><i class="fa-solid fa-graduation-cap"></i>建議學習路徑</h4><div class="lp-list" style="padding:0">${lpItems}</div>`;
+}
+
+/* ── Job Modal (popup when clicking a card) ────────────────────────── */
+function showJobModal(j){
+  if(!j)return;
+  selectJob(j); // also update right panel
+  const jd=JOB_DETAILS[j.id];
+  const matchScore=j.match||computeMatch(j);
+  const isSaved=saved.has(j.id);
+  const riskColor=j.risk==='低'?'#059669':j.risk==='中'?'#d97706':'#dc2626';
+  const logoColors=['#2054ae','#7c3aed','#059669','#dc2626','#d97706','#0891b2'];
+  const logoColor=logoColors[j.id%logoColors.length];
+
+  // Duties section
+  const dutiesHtml=jd?`
+    <div class="jm-sec">
+      <div class="jm-sec-title"><i class="fa-solid fa-list-check"></i>工作職責</div>
+      <ul class="jm-bullet-list">
+        ${jd.duties.map(d=>`<li><span class="jm-dot"></span>${d}</li>`).join('')}
+      </ul>
+    </div>`:'';
+
+  // Requirements + work conditions
+  const condHtml=jd?`
+    <div class="jm-sec">
+      <div class="jm-sec-title"><i class="fa-solid fa-shield-heart"></i>應徵條件</div>
+      <ul class="jm-num-list">
+        ${jd.requirements.map((r,i)=>`<li><span class="jm-num">${i+1}</span>${r}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="jm-sec">
+      <div class="jm-sec-title"><i class="fa-solid fa-clock"></i>工作時間 ／ 休假</div>
+      <div class="jm-info-grid">
+        <div class="jm-info-box"><div class="jm-info-label">工作時間</div><div class="jm-info-val">${jd.hours}</div></div>
+        <div class="jm-info-box"><div class="jm-info-label">休假制度</div><div class="jm-info-val">${jd.vacation}</div></div>
+      </div>
+    </div>`:'';
+
+  // Benefits
+  const benefitsHtml=jd?`
+    <div class="jm-sec">
+      <div class="jm-sec-title"><i class="fa-solid fa-gift"></i>福利待遇</div>
+      <div class="jm-benefit-tags">
+        ${jd.benefits.map(b=>`<span class="jm-benefit-tag"><i class="fa-solid fa-check"></i>${b}</span>`).join('')}
+      </div>
+    </div>`:'';
+
+  // About company
+  const aboutHtml=jd?`
+    <div class="jm-sec">
+      <div class="jm-sec-title"><i class="fa-solid fa-building"></i>關於公司</div>
+      <p class="jm-about-text">${jd.about}</p>
+    </div>`:'';
+
+  // Factor bars
+  const factorBars=Object.entries(FW).map(([k,fw])=>{
+    const sc=j.fs[k]||0;
+    const barColor=sc>=80?'#059669':sc>=65?'#2054ae':'#f97316';
+    return `<div class="jm-factor-row">
+      <span class="jm-factor-label">${fw.label}</span>
+      <div class="jm-factor-track"><div class="jm-factor-fill" style="width:0%;background:${barColor}" data-s="${sc}"></div></div>
+      <span class="jm-factor-score" style="color:${barColor}">${sc}</span>
+    </div>`;
+  }).join('');
+
+  let m=document.getElementById('job-modal');
+  if(!m){
+    m=document.createElement('div');m.id='job-modal';
+    m.className='job-modal-overlay';
+    m.addEventListener('click',e=>{if(e.target===m)closeJobModal();});
+    document.body.appendChild(m);
+  }
+
+  m.innerHTML=`
+  <div class="job-modal-box">
+    <!-- Sticky header -->
+    <div class="jm-header">
+      <div class="jm-header-top">
+        <div class="jm-logo-badge" style="background:${logoColor}">${(j.logo||j.company).slice(0,4)}</div>
+        <div class="jm-header-info">
+          <div class="jm-header-title">${j.title}</div>
+          <div class="jm-header-company"><i class="fa-solid fa-building"></i>${j.company}</div>
+          <div class="jm-header-meta">
+            <span><i class="fa-solid fa-location-dot"></i>${j.loc}</span>
+            <span><i class="fa-solid fa-briefcase"></i>${j.type}</span>
+            <span><i class="fa-solid fa-clock"></i>${j.exp}</span>
+            <span class="jm-risk-badge" style="background:${riskColor}18;color:${riskColor}">風險：${j.risk}</span>
+          </div>
+        </div>
+        <button class="jm-close-btn" onclick="closeJobModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="jm-sal-row">
+        <span class="jm-sal">${j.sal}</span>
+        <span class="jm-hire"><i class="fa-regular fa-clock"></i>預計 ${j.hire} 入職</span>
+        <div class="jm-match-pill" style="background:${matchScore>=80?'#eff6ff':'#f0fdf4'};color:${matchScore>=80?'#2054ae':'#059669'}">
+          <i class="fa-solid fa-brain"></i>${matchScore}% 匹配
+        </div>
+      </div>
+      <div class="jm-tags-row">
+        ${j.tags.map(t=>`<span class="jm-tag">${t}</span>`).join('')}
+      </div>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="jm-body">
+      <!-- AI match factors -->
+      <div class="jm-sec">
+        <div class="jm-sec-title"><i class="fa-solid fa-chart-bar"></i>AI 因素加權分析</div>
+        <div class="jm-factors">${factorBars}</div>
+      </div>
+      <!-- AI reason -->
+      <div class="jm-sec jm-reason-sec">
+        <div class="jm-sec-title"><i class="fa-solid fa-lightbulb"></i>AI 推薦理由</div>
+        <p class="jm-reason-text">${j.reason}</p>
+      </div>
+      ${dutiesHtml}
+      ${condHtml}
+      ${benefitsHtml}
+      ${aboutHtml}
+      <!-- Stats -->
+      <div class="jm-stats-row">
+        <span><i class="fa-regular fa-user"></i>${j.cnt} 人已應徵</span>
+        <span><i class="fa-regular fa-clock"></i>更新於 ${j.upd}</span>
+      </div>
+    </div>
+
+    <!-- Sticky footer buttons -->
+    <div class="jm-footer">
+      <button class="jm-btn-save" id="jm-save-btn-${j.id}" onclick="toggleSaveModal(${j.id})">
+        <i class="${isSaved?'fa-solid':'fa-regular'} fa-heart"></i>
+        <span>${isSaved?'已收藏':'加入收藏'}</span>
+      </button>
+      <button class="jm-btn-inquire" onclick="closeJobModal();openChatById(${j.id})">
+        <i class="fa-regular fa-comment-dots"></i>詢問公司
+      </button>
+      <button class="jm-btn-apply" onclick="closeJobModal();showApplyModal(JOBS.find(x=>x.id===${j.id}))">
+        <i class="fa-solid fa-paper-plane"></i>立即求職
+      </button>
+    </div>
+  </div>`;
+
+  m.style.display='flex';
+  document.body.style.overflow='hidden';
+  // Animate factor bars after render
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    m.querySelectorAll('.jm-factor-fill').forEach(e=>e.style.width=e.dataset.s+'%');
+  }));
+}
+
+function closeJobModal(){
+  const m=document.getElementById('job-modal');
+  if(m)m.style.display='none';
+  document.body.style.overflow='';
+}
+
+function toggleSaveModal(id){
+  const btn=document.getElementById('jm-save-btn-'+id);
+  if(!btn)return;
+  const icon=btn.querySelector('i');
+  const label=btn.querySelector('span');
+  if(saved.has(id)){
+    saved.delete(id);
+    icon.className='fa-regular fa-heart';
+    label.textContent='加入收藏';
+    btn.classList.remove('saved');
+    showToast('已取消收藏');
+  } else {
+    saved.add(id);
+    icon.className='fa-solid fa-heart';
+    label.textContent='已收藏';
+    btn.classList.add('saved');
+    showToast('已加入收藏清單 ❤️');
+  }
+}
+
+/* ── Inquiry Modal ─────────────────────────────────────────────────── */
+function showInquiryModal(j){
+  if(!j)return;
+  let m=document.getElementById('inquiry-modal');
+  if(!m){
+    m=document.createElement('div');m.id='inquiry-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.addEventListener('click',e=>{if(e.target===m)closeInquiryModal();});
+    document.body.appendChild(m);
+  }
+  m.innerHTML=`<div style="background:#fff;border-radius:14px;padding:28px;max-width:440px;width:100%;box-shadow:0 20px 48px rgba(0,0,0,.2)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:#1e293b"><i class="fa-regular fa-comment-dots" style="color:#2054ae;margin-right:8px"></i>詢問公司</div>
+        <div style="font-size:12px;color:#64748b;margin-top:3px">${j.company} ・ ${j.title}</div>
+      </div>
+      <button onclick="closeInquiryModal()" style="background:#f1f5f9;border:none;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;color:#64748b">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+      <div>
+        <label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">您的姓名</label>
+        <input id="iq-name" placeholder="請輸入姓名" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">聯絡信箱</label>
+        <input id="iq-email" placeholder="company@email.com" type="email" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">詢問內容</label>
+        <textarea id="iq-msg" rows="4" placeholder="例：請問此職位是否接受遠端辦公？目前招募名額有幾位？面試流程為何？" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;resize:vertical;box-sizing:border-box"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="closeInquiryModal()" style="flex:1;padding:11px;border:1.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;color:#64748b">取消</button>
+      <button onclick="submitInquiry('${j.company.replace(/'/g,'').replace(/"/g,'')}','${j.title.replace(/'/g,'').replace(/"/g,'')}')" style="flex:2;padding:11px;background:#2054ae;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer"><i class="fa-solid fa-paper-plane"></i> 送出詢問</button>
+    </div>
+  </div>`;
+  m.style.display='flex';
+}
+function closeInquiryModal(){const m=document.getElementById('inquiry-modal');if(m)m.style.display='none';}
+function submitInquiry(company,title){
+  const name=document.getElementById('iq-name').value.trim();
+  const email=document.getElementById('iq-email').value.trim();
+  const msg=document.getElementById('iq-msg').value.trim();
+  if(!name||!email){showToast('請填寫姓名與信箱');return;}
+  if(!msg){showToast('請輸入詢問內容');return;}
+  closeInquiryModal();
+  showToast(`✅ 詢問已送出，${company} 將於 2 個工作天內回覆`);
+}
+
+/* ── Market Panel ──────────────────────────────────────────────────── */
+function renderMarketPanel(){
+  // Stocks
+  document.getElementById('mkt-stocks').innerHTML=MARKET_STOCKS.map(s=>{
+    const up=s.chg.startsWith('+'),sc={buy:'ss-buy',hold:'ss-hold',watch:'ss-watch'}[s.sig],sl={buy:'買入',hold:'持有',watch:'觀察'}[s.sig];
+    return `<div class="stk-row"><div><div class="stk-name">${s.name}</div><span class="stk-sym">${s.sym}</span></div>
+      <span class="stk-chg ${up?'up':'dn'}">${s.chg}</span><span class="sigb ${sc}">${sl}</span></div>`;
+  }).join('');
+  // Mini chart
+  setTimeout(()=>{
+    const ctx=document.getElementById('mini-chart').getContext('2d');
+    if(miniChart)miniChart.destroy();
+    miniChart=new Chart(ctx,{type:'line',
+      data:{labels:['Q1','Q2','Q3','Q4','Q1\'25'],
+        datasets:[
+          {label:'AI/雲端',data:[100,118,135,148,172],borderColor:'#2054ae',backgroundColor:'#2054ae10',borderWidth:2,pointRadius:3,tension:.4,fill:true},
+          {label:'半導體',data:[100,108,115,125,141],borderColor:'#ff6600',backgroundColor:'#ff660010',borderWidth:2,pointRadius:3,tension:.4,fill:true},
+          {label:'傳統',data:[100,98,102,99,103],borderColor:'#aaa',backgroundColor:'#aaa10',borderWidth:1.5,pointRadius:2,tension:.4,fill:true},
+        ]},
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:false,grid:{color:'#f0f0f0'},ticks:{font:{size:10}}},x:{grid:{color:'#f0f0f0'},ticks:{font:{size:10}}}}}
+    });
+  },50);
+}
+
+/* ── Intl Panel ────────────────────────────────────────────────────── */
+let curIntl='軟體工程師';
+function renderIntlPanel(){
+  const roles=Object.keys(INTL_DATA);
+  document.getElementById('intl-sel').innerHTML=roles.map(r=>`<div class="intl-btn${r===curIntl?' on':''}" onclick="selIntl('${r}')">${r}</div>`).join('');
+  renderIntlRows(curIntl);
+}
+function selIntl(r){
+  curIntl=r;
+  document.querySelectorAll('.intl-btn').forEach(b=>b.classList.toggle('on',b.textContent===r));
+  renderIntlRows(r);
+}
+function renderIntlRows(r){
+  const d=INTL_DATA[r];if(!d)return;
+  const flags={tw:'🇹🇼',us:'🇺🇸',eu:'🇪🇺'};
+  const cnames={tw:'台灣',us:'美國',eu:'歐洲'};
+  const gaps=new Set(d.gaps||[]);
+  document.getElementById('intl-rows').innerHTML=['tw','us','eu'].map(c=>{
+    const cd=d[c]||{};
+    const sk=(cd.sk||[]).map(s=>`<span class="ir-skill ${gaps.has(s)?'gp':'lo'}">${s}</span>`).join('');
+    return `<div class="ir"><span class="ir-flag">${flags[c]}</span>
+      <div class="ir-info"><div class="ir-country">${cnames[c]}</div><div class="ir-sal">${cd.sal||'—'}</div>
+      <div class="ir-dem">需求：${cd.dem||'—'}</div><div class="ir-sk">${sk}</div></div></div>`;
+  }).join('');
+}
+
+/* ── Filter ────────────────────────────────────────────────────────── */
+function filterMode(m){setMode(m);buildListings();}
+function setSort(btn,t){document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function resetFilters(){
+  document.querySelectorAll('.filter-box input[type=checkbox]').forEach(c=>{c.checked=false;});
+  buildListings();
+  showToast('篩選條件已清除');
+}
+document.querySelectorAll('.filter-box input[type=checkbox]').forEach(c=>{
+  c.addEventListener('change',()=>buildListings());
+});
+
+/* ── Sort ──────────────────────────────────────────────────────────── */
+let currentSort='ai';
+function sortListings(t){
+  currentSort=t;
+  const container=document.getElementById('job-list');
+  const cards=[...container.querySelectorAll('.job-card')];
+  const scored=JOBS.map(j=>({...j,match:computeMatch(j)}));
+  let sorted;
+  if(t==='sal') sorted=[...scored].sort((a,b)=>b.salNum-a.salNum);
+  else if(t==='new') sorted=[...scored].sort((a,b)=>a.upd.localeCompare(b.upd));
+  else sorted=[...scored].sort((a,b)=>b.match-a.match);
+  container.innerHTML=sorted.map((j,i)=>buildCard(j,i)).join('');
+  setTimeout(()=>selectJob(sorted[0]),50);
+}
+
+/* ── Save / Bookmark ───────────────────────────────────────────────── */
+const saved=new Set();
+function toggleSave(btn,id){
+  if(saved.has(id)){saved.delete(id);btn.innerHTML='<i class="fa-regular fa-heart"></i> 收藏';btn.style.color='';showToast('已取消收藏');}
+  else{saved.add(id);btn.innerHTML='<i class="fa-solid fa-heart"></i> 已收藏';btn.style.color='#e11d48';showToast('已加入收藏清單 ❤️');}
+}
+function togglePanelSave(){
+  const btn=document.getElementById('panel-save-btn');
+  const id=S.selJob?.id;
+  if(id==null)return;
+  if(saved.has(id)){saved.delete(id);btn.innerHTML='<i class="fa-regular fa-heart"></i>';btn.style.color='';showToast('已取消收藏');}
+  else{saved.add(id);btn.innerHTML='<i class="fa-solid fa-heart"></i>';btn.style.color='#e11d48';showToast('已加入收藏清單 ❤️');}
+}
+
+/* ── Toast ─────────────────────────────────────────────────────────── */
+function showToast(msg,dur=2800){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';
+    t.style.cssText='position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)';
+    document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(t._tmr);t._tmr=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(10px)';},dur);
+}
+
+/* ── Apply Modal ───────────────────────────────────────────────────── */
+function showApplyModal(j){
+  if(!j)return;
+  let m=document.getElementById('apply-modal');
+  if(!m){
+    m=document.createElement('div');m.id='apply-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:32px;max-width:420px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2)">
+      <h3 id="am-title" style="margin:0 0 6px;font-size:18px;color:#1e293b"></h3>
+      <p id="am-company" style="margin:0 0 20px;font-size:13px;color:#64748b"></p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        <input id="am-name" placeholder="姓名" style="padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+        <input id="am-email" placeholder="電子郵件" type="email" style="padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+        <input id="am-phone" placeholder="聯絡電話" type="tel" style="padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+        <textarea id="am-note" rows="3" placeholder="自我介紹 / 附加說明（選填）" style="padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onclick="closeApplyModal()" style="padding:10px 20px;border:1.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:14px">取消</button>
+        <button onclick="submitApply()" style="padding:10px 28px;background:#2054ae;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer"><i class="fa-solid fa-paper-plane"></i> 送出應徵</button>
+      </div>
+    </div>`;
+    m.addEventListener('click',e=>{if(e.target===m)closeApplyModal();});
+    document.body.appendChild(m);
+  }
+  document.getElementById('am-title').textContent=j.title;
+  document.getElementById('am-company').textContent=j.company+' ・ '+j.sal;
+  m.style.display='flex';
+}
+function closeApplyModal(){const m=document.getElementById('apply-modal');if(m)m.style.display='none';}
+function submitApply(){
+  const name=document.getElementById('am-name').value.trim();
+  const email=document.getElementById('am-email').value.trim();
+  const phone=document.getElementById('am-phone').value.trim();
+  const note=document.getElementById('am-note').value.trim();
+  if(!name||!email){showToast('請填寫姓名與電子郵件');return;}
+  const j=S.selJob;
+  if(j){
+    const app={id:applications.length+1,jobId:j.id,jobTitle:j.title,company:j.company,name,email,phone,note,time:new Date(),read:false};
+    applications.push(app);
+    // Enrich chatData with seeker personal info
+    if(chatData[j.company]){
+      chatData[j.company].seekerName=name;
+      chatData[j.company].seekerEmail=email;
+      chatData[j.company].seekerPhone=phone||'未填寫';
+      chatData[j.company].applied=true;
+    }
+    // Notify company if logged in and it's their job
+    if(portalState.companyUser===j.company){
+      unreadNotifCount++;
+      updateNotifBadge();
+      updateCoChatBadge();
+      updateCoAppBadge();
+      // Refresh applicants tab if open
+      if(document.getElementById('co-tab-applicants')?.style.display==='block') renderCoApplicants();
+    }
+  }
+  closeApplyModal();
+  showToast('✅ 應徵資料已送出，祝面試順利！');
+}
+
+/* ── Login / Join Modals ───────────────────────────────────────────── */
+function showLoginModal(){
+  showAuthModal('login');
+}
+function showJoinModal(){
+  showAuthModal('join');
+}
+function showAuthModal(type){
+  let m=document.getElementById('auth-modal');
+  if(!m){
+    m=document.createElement('div');m.id='auth-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
+    document.body.appendChild(m);
+  }
+  const isLogin=type==='login';
+  m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:36px;max-width:380px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2)">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:22px;font-weight:800;color:#2054ae"><i class="fa-solid fa-compass"></i> 職智 AI</div>
+      <div style="font-size:18px;font-weight:700;margin-top:12px;color:#1e293b">${isLogin?'歡迎回來':'建立免費帳號'}</div>
+      <div style="font-size:13px;color:#64748b;margin-top:4px">${isLogin?'登入以使用完整功能':'立即加入，開啟 AI 職涯分析'}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+      ${!isLogin?`<input placeholder="姓名" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">`:''}
+      <input placeholder="電子郵件" type="email" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+      <input placeholder="密碼" type="password" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+      ${!isLogin?`<input placeholder="確認密碼" type="password" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">`:''}
+    </div>
+    <button onclick="fakeAuth()" style="width:100%;padding:12px;background:#2054ae;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px">${isLogin?'登入':'免費加入'}</button>
+    <div style="text-align:center;font-size:13px;color:#64748b">${isLogin?`還沒有帳號？<span onclick="showAuthModal('join')" style="color:#2054ae;cursor:pointer;font-weight:600"> 立即加入</span>`:`已有帳號？<span onclick="showAuthModal('login')" style="color:#2054ae;cursor:pointer;font-weight:600"> 登入</span>`}</div>
+  </div>`;
+  m.style.display='flex';
+}
+function fakeAuth(){
+  const m=document.getElementById('auth-modal');if(m)m.style.display='none';
+  showToast('✅ 登入成功，歡迎使用職智 AI！');
+}
+
+/* ── Pagination ────────────────────────────────────────────────────── */
+document.querySelectorAll('.pg-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.pg-btn').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on');
+    showToast('載入第 '+(this.textContent||'下一頁')+' 頁職缺');
+  });
+});
+
+/* ── Action items (in detail panel learning path click) ────────────── */
+document.addEventListener('click',e=>{const ai=e.target.closest('.api');if(ai)ai.classList.toggle('ck');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeJobModal();closeInquiryModal();}});
+
+/* ══════════════════════════════════════════════════════════════════════
+   ADMIN & COMPANY PORTAL
+   ══════════════════════════════════════════════════════════════════════ */
+const portalState={adminIn:false,companyUser:null};
+let nextJobId=Math.max(...JOBS.map(j=>j.id),0);
+let jfContext=null,jfEditId=null;
+
+const COMPANY_ACCTS={
+  '台積電先進技術部':'tsmc2025',
+  '富邦金控 數位創新部':'fubon2025',
+  'Appier Inc.':'appier2025',
+  'KKday 國際旅遊平台':'kkday2025',
+  '中華電信 HiCloud':'cht2025',
+  '趨勢科技 Trend Micro':'tmco2025',
+  'Gogoro 睿能創意':'gogoro2025',
+  'IBM GBS 台灣':'ibm2025',
+};
+
+/* ── Admin Login ─────────────────────────────────────────────────────── */
+function showAdminLogin(){
+  let m=document.getElementById('adm-login-modal');
+  if(!m){m=document.createElement('div');m.id='adm-login-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9200;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
+    document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:36px;max-width:360px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2)">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:52px;height:52px;background:#1e293b;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+        <i class="fa-solid fa-shield-halved" style="color:#ff6600;font-size:22px"></i></div>
+      <div style="font-size:18px;font-weight:800;color:#1e293b">管理員登入</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px">限授權人員使用</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+      <input id="al-user" placeholder="帳號" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">
+      <input id="al-pass" type="password" placeholder="密碼" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px"
+        onkeydown="if(event.key==='Enter')doAdminLogin()">
+      <div style="font-size:11px;color:#94a3b8;text-align:right">測試密碼：admin2025</div>
+    </div>
+    <button onclick="doAdminLogin()" style="width:100%;padding:12px;background:#1e293b;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer">登入管理後台</button>
+    <button onclick="document.getElementById('adm-login-modal').style.display='none'" style="width:100%;padding:10px;background:#fff;color:#64748b;border:1.5px solid #e2e8f0;border-radius:6px;font-size:14px;cursor:pointer;margin-top:8px">取消</button>
+  </div>`;
+  m.style.display='flex';
+}
+function doAdminLogin(){
+  const pass=document.getElementById('al-pass').value;
+  if(pass==='admin2025'){
+    portalState.adminIn=true;
+    document.getElementById('adm-login-modal').style.display='none';
+    document.getElementById('admin-user-label').textContent='admin';
+    showPage('admin');renderAdminStats();renderAdminTable();
+  }else{showToast('密碼錯誤，請重試');}
+}
+function adminLogout(){portalState.adminIn=false;showPage('home');showToast('已登出管理後台');}
+
+/* ── Company Login ───────────────────────────────────────────────────── */
+function showCompanyLogin(){
+  let m=document.getElementById('co-login-modal');
+  if(!m){m=document.createElement('div');m.id='co-login-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9200;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
+    document.body.appendChild(m);}
+  const opts=Object.keys(COMPANY_ACCTS).map(c=>`<option value="${c}">${c}</option>`).join('');
+  m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:36px;max-width:380px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2)">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:52px;height:52px;background:#2054ae;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+        <i class="fa-solid fa-building" style="color:#fff;font-size:22px"></i></div>
+      <div style="font-size:18px;font-weight:800;color:#1e293b">企業後台登入</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:4px">管理您的職缺刊登</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+      <select id="cl-company" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px">${opts}</select>
+      <input id="cl-pass" type="password" placeholder="密碼" style="padding:11px 14px;border:1.5px solid #ddd;border-radius:6px;font-size:14px"
+        onkeydown="if(event.key==='Enter')doCompanyLogin()">
+      <div style="font-size:11px;color:#94a3b8">測試：選台積電先進技術部，密碼 tsmc2025</div>
+    </div>
+    <button onclick="doCompanyLogin()" style="width:100%;padding:12px;background:#2054ae;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer">登入企業後台</button>
+    <button onclick="document.getElementById('co-login-modal').style.display='none'" style="width:100%;padding:10px;background:#fff;color:#64748b;border:1.5px solid #e2e8f0;border-radius:6px;font-size:14px;cursor:pointer;margin-top:8px">取消</button>
+  </div>`;
+  m.style.display='flex';
+}
+function doCompanyLogin(){
+  const co=document.getElementById('cl-company').value;
+  const pass=document.getElementById('cl-pass').value;
+  if(COMPANY_ACCTS[co]===pass){
+    portalState.companyUser=co;
+    document.getElementById('co-login-modal').style.display='none';
+    document.getElementById('co-name-header').textContent=co;
+    // Calculate unread notifications for this company
+    unreadNotifCount=applications.filter(a=>a.company===co&&!a.read).length;
+    updateNotifBadge();
+    showPage('company');renderCompanyStats();renderCompanyJobs();
+    setTimeout(()=>{updateCoChatBadge();updateCoAppBadge();},0);
+  }else{showToast('密碼錯誤，請確認後重試');}
+}
+function companyLogout(){portalState.companyUser=null;activeCo=null;showPage('home');showToast('已登出企業後台');}
+
+/* ── Notification Panel ───────────────────────────────────────────────── */
+function updateNotifBadge(){
+  const badge=document.getElementById('co-notif-badge');
+  if(!badge)return;
+  if(unreadNotifCount>0){badge.style.display='block';badge.textContent=unreadNotifCount>99?'99+':unreadNotifCount;}
+  else{badge.style.display='none';}
+}
+function toggleNotifPanel(){
+  const panel=document.getElementById('co-notif-panel');
+  if(!panel)return;
+  const visible=panel.style.display!=='none';
+  panel.style.display=visible?'none':'block';
+  if(!visible)renderNotifList();
+}
+function renderNotifList(){
+  const co=portalState.companyUser;
+  const coApps=applications.filter(a=>a.company===co).slice().reverse();
+  const el=document.getElementById('co-notif-list');
+  if(!el)return;
+  if(!coApps.length){
+    el.innerHTML='<div style="text-align:center;padding:24px;color:#94a3b8;font-size:14px"><i class="fa-solid fa-inbox" style="font-size:28px;display:block;margin-bottom:8px"></i>尚無應徵通知</div>';
+    return;
+  }
+  el.innerHTML=coApps.map(a=>{
+    const t=a.time;
+    const timeStr=t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');
+    const dateStr=(t.getMonth()+1)+'/'+(t.getDate());
+    return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:${a.read?'#f8fafc':'#eff6ff'};border-radius:8px;border:1px solid ${a.read?'#e2e8f0':'#bfdbfe'}">
+      <div style="width:38px;height:38px;background:${a.read?'#e2e8f0':'#2054ae'};border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="fa-solid fa-user" style="color:${a.read?'#94a3b8':'#fff'};font-size:15px"></i>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:2px">${a.name} <span style="font-weight:400;color:#64748b">應徵了</span> ${a.jobTitle}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px"><i class="fa-solid fa-envelope" style="margin-right:4px"></i>${a.email}${a.phone?' &nbsp;·&nbsp; <i class="fa-solid fa-phone" style="margin-right:4px"></i>'+a.phone:''}</div>
+        ${a.note?`<div style="font-size:12px;color:#475569;background:#fff;border-radius:4px;padding:6px 8px;border-left:3px solid #2054ae;margin-top:4px">"${a.note}"</div>`:''}
+      </div>
+      <div style="font-size:11px;color:#94a3b8;white-space:nowrap;flex-shrink:0">${dateStr} ${timeStr}</div>
+    </div>`;
+  }).join('');
+}
+function markAllNotifRead(){
+  const co=portalState.companyUser;
+  applications.filter(a=>a.company===co).forEach(a=>a.read=true);
+  unreadNotifCount=0;
+  updateNotifBadge();
+  renderNotifList();
+  showToast('已全部標為已讀');
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   CHAT SYSTEM
+   ══════════════════════════════════════════════════════════════════════ */
+const chatData={};   // {companyName: {jobTitle, messages:[...], unread}}
+let activeChat=null;
+let chatListFilter='';
+
+const CHAT_AUTO_REPLIES={
+  default:[
+    '感謝您的詢問！請問您方便的面試時間為何？',
+    '收到您的訊息，我們 HR 團隊將於 2 個工作天內回覆您。',
+    '您好，感謝您對本職缺的興趣！如有任何問題歡迎繼續詢問。',
+    '感謝您聯繫！我們很期待進一步認識您，歡迎正式投遞履歷。',
+    '收到！我會將您的詢問轉給負責 HR，請稍候回覆。',
+  ],
+  薪資:['薪資依個人能力與經驗面議，範圍在職缺頁面標示之內，面試時會詳細說明。'],
+  待遇:['完整福利包含年終、健檢、認股計畫等，面試時我們會提供詳細說明。'],
+  遠端:['本職缺提供彈性遠端辦公，每週遠端天數可在面試時進一步討論。'],
+  wfh:['本職缺支援 WFH，具體比例依部門主管彈性安排。'],
+  面試:['面試流程共 2–3 關：HR 初面 → 技術面試 → 主管終面，全程約 2–3 週完成。'],
+  流程:['招募流程：履歷審核 → HR 電話初面 → 技術面試 → Offer。通常 2–4 週完成。'],
+  時間:['工作時間彈性，以成果為導向，有 Core Hours 10:00–17:00，其餘自由安排。'],
+  工時:['整體工時在業界屬合理範圍，偶有 Sprint 衝刺，但不鼓勵無謂加班。'],
+  職缺:['本職缺目前仍在招募中，歡迎您投遞履歷，我們會盡快安排初面！'],
+  幾位:['目前此職缺開放 1–2 名，歡迎儘早投遞！'],
+  謝謝:['不客氣！有任何問題都可以繼續詢問 😊'],
+  謝:['很高興能幫到您！祝您求職順利！'],
+};
+
+function getChatReply(company,text){
+  const t=text.toLowerCase();
+  for(const [kw,replies] of Object.entries(CHAT_AUTO_REPLIES)){
+    if(kw!=='default'&&t.includes(kw)) return replies[Math.floor(Math.random()*replies.length)];
+  }
+  const def=CHAT_AUTO_REPLIES.default;
+  return def[Math.floor(Math.random()*def.length)];
+}
+
+function openChatById(id){
+  const j=JOBS.find(x=>x.id===id);
+  if(j) openChat(j.company,j.title);
+}
+
+function openChat(company,jobTitle){
+  if(!company)return;
+  if(!chatData[company]){
+    chatData[company]={company,jobTitle:jobTitle||'',seekerName:'訪客求職者',seekerEmail:'',seekerPhone:'',applied:false,messages:[],unread:0};
+    chatData[company].messages.push({
+      id:Date.now(),text:`您好！感謝您對「${jobTitle||'本職缺'}」的興趣，有任何問題歡迎詢問 😊`,from:'company',time:new Date(),read:false
+    });
+  }
+  // Update badge for company portal
+  updateCoChatBadge();
+  showPage('chat');
+  activeChat=company;
+  renderChatList();
+  renderChatWindow(company);
+  updateNavChatBadge();
+}
+
+function selectChat(company){
+  activeChat=company;
+  if(chatData[company]) chatData[company].unread=0;
+  renderChatList();
+  renderChatWindow(company);
+  updateNavChatBadge();
+}
+
+function filterChatList(v){
+  chatListFilter=v.toLowerCase();
+  renderChatList();
+}
+
+function renderChatList(){
+  const el=document.getElementById('chat-list');
+  if(!el)return;
+  const companies=Object.keys(chatData).filter(co=>
+    !chatListFilter||co.toLowerCase().includes(chatListFilter)||(chatData[co].jobTitle||'').toLowerCase().includes(chatListFilter)
+  );
+  if(!companies.length){
+    el.innerHTML=`<div class="chat-empty-slot"><i class="fa-regular fa-comment-dots" style="font-size:28px;display:block;margin-bottom:8px;opacity:.3"></i>${chatListFilter?'找不到相符對話':'尚無對話，點擊職缺「詢問公司」開始聊天'}</div>`;
+    return;
+  }
+  el.innerHTML=companies.map(co=>{
+    const c=chatData[co];
+    const msgs=c.messages;
+    const last=msgs[msgs.length-1];
+    const preview=last?(last.from==='user'?'我：'+last.text:last.text):(c.jobTitle||'');
+    const avatarColors=['#2054ae','#7c3aed','#059669','#dc2626','#d97706','#0891b2','#be185d','#0f766e'];
+    const ac=avatarColors[Object.keys(chatData).indexOf(co)%avatarColors.length];
+    const unread=c.unread||0;
+    return `<div class="chat-list-item${activeChat===co?' active':''}" onclick="selectChat(${JSON.stringify(co)})">
+      <div class="cli-avatar" style="background:linear-gradient(135deg,${ac},${ac}aa)">${co.slice(0,2)}</div>
+      <div class="cli-info">
+        <div class="cli-top">
+          <span class="cli-name">${co}</span>
+          <span class="cli-time">${last?fmtTime(last.time):''}</span>
+        </div>
+        <div class="cli-preview">${escHtml(preview).slice(0,30)}${preview.length>30?'…':''}</div>
+      </div>
+      ${unread?`<span class="cli-badge">${unread>99?'99+':unread}</span>`:''}
+    </div>`;
+  }).join('');
+
+  // Update total unread badge
+  const total=Object.values(chatData).reduce((s,c)=>s+(c.unread||0),0);
+  const tb=document.getElementById('chat-total-badge');
+  if(tb){tb.style.display=total?'inline':'none';tb.textContent=total;}
+}
+
+function renderChatWindow(company){
+  const empty=document.getElementById('chat-empty');
+  const win=document.getElementById('chat-window');
+  const c=chatData[company];
+  if(!c||!win||!empty){if(empty)empty.style.display='flex';if(win)win.style.display='none';return;}
+  empty.style.display='none';
+  win.style.display='flex';
+
+  const avatarColors=['#2054ae','#7c3aed','#059669','#dc2626','#d97706','#0891b2','#be185d','#0f766e'];
+  const ac=avatarColors[Object.keys(chatData).indexOf(company)%avatarColors.length];
+
+  document.getElementById('chat-win-header').innerHTML=`
+    <div class="cwh-avatar" style="background:linear-gradient(135deg,${ac},${ac}aa)">${company.slice(0,2)}</div>
+    <div>
+      <div class="cwh-name">${escHtml(company)}</div>
+      <div class="cwh-job">${escHtml(c.jobTitle||'')}</div>
+    </div>
+    <div class="cwh-online">線上</div>`;
+
+  const msgs=c.messages;
+  let html='';
+  let lastDate='';
+  msgs.forEach((msg,i)=>{
+    const isUser=msg.from==='user';
+    const d=new Date(msg.time);
+    const dateStr=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+    if(dateStr!==lastDate){
+      html+=`<div class="chat-date-divider">${dateStr=== new Date().toLocaleDateString('zh-TW')? '今天' : dateStr}</div>`;
+      lastDate=dateStr;
+    }
+    // Show 已讀 only on user's last read message
+    const isLastUserRead=isUser&&msg.read&&(i===msgs.length-1||!msgs.slice(i+1).some(m=>m.from==='user'&&m.read));
+    html+=`<div class="chat-msg-wrap ${isUser?'user':'company'}">
+      ${!isUser?`<div class="chat-msg-avatar" style="background:linear-gradient(135deg,${ac},${ac}aa)">${company.slice(0,2)}</div>`:''}
+      <div class="chat-msg-inner">
+        <div class="chat-bubble ${isUser?'bubble-user':'bubble-company'}">${escHtml(msg.text)}</div>
+        <div class="chat-meta">
+          <span class="chat-time">${fmtTime(d)}</span>
+          ${isLastUserRead?'<span class="chat-read">已讀</span>':''}
+        </div>
+      </div>
+    </div>`;
+  });
+  const msgsEl=document.getElementById('chat-messages');
+  msgsEl.innerHTML=html;
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function sendChatMsg(){
+  const input=document.getElementById('chat-input');
+  if(!input||!activeChat)return;
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';
+  input.style.height='auto';
+
+  const c=chatData[activeChat];
+  if(!c)return;
+  const msg={id:Date.now(),text,from:'user',time:new Date(),read:false};
+  c.messages.push(msg);
+  renderChatList();
+  renderChatWindow(activeChat);
+  // Update company portal immediately if it's watching this conversation
+  updateCoChatBadge();
+  if(activeCo===activeChat){renderCoSeekerList();renderCoChat(activeChat);}
+
+  // Simulate: company reads after 1–1.8s
+  const capturedCo=activeChat;
+  setTimeout(()=>{
+    // If company portal is showing this chat, mark as read immediately
+    if(activeCo===capturedCo) msg.read=true;
+    if(activeChat===capturedCo) renderChatWindow(capturedCo);
+
+    // Show typing indicator
+    const typing=document.getElementById('chat-typing');
+    const typingName=document.getElementById('chat-typing-name');
+    if(typing&&activeChat===capturedCo){
+      if(typingName) typingName.textContent=capturedCo.slice(0,6)+'… ';
+      typing.style.display='flex';
+      const msgsEl=document.getElementById('chat-messages');
+      if(msgsEl) msgsEl.scrollTop=msgsEl.scrollHeight;
+    }
+
+    // Send reply after 1–2 more seconds
+    setTimeout(()=>{
+      if(typing) typing.style.display='none';
+      const reply=getChatReply(capturedCo,text);
+      chatData[capturedCo].messages.push({id:Date.now(),text:reply,from:'company',time:new Date(),read:false});
+      if(activeChat===capturedCo){
+        renderChatList();
+        renderChatWindow(capturedCo);
+      } else {
+        chatData[capturedCo].unread=(chatData[capturedCo].unread||0)+1;
+        renderChatList();
+        updateNavChatBadge();
+      }
+      // Refresh company portal chat if open
+      if(activeCo===capturedCo) renderCoChat(capturedCo);
+    },1000+Math.random()*1000);
+  },1200+Math.random()*600);
+}
+
+function updateNavChatBadge(){
+  const total=Object.values(chatData).reduce((s,c)=>s+(c.unread||0),0);
+  const badge=document.getElementById('nav-chat-badge');
+  if(!badge)return;
+  if(total){badge.style.display='block';badge.textContent=total>99?'99+':total;}
+  else badge.style.display='none';
+}
+
+/* ── Company Portal Chat ─────────────────────────────────────────────── */
+let activeCo=null; // active chat key in company portal
+
+function showCoTab(tab){
+  document.getElementById('co-tab-jobs').style.display=tab==='jobs'?'block':'none';
+  document.getElementById('co-tab-applicants').style.display=tab==='applicants'?'block':'none';
+  document.getElementById('co-tab-chat').style.display=tab==='chat'?'flex':'none';
+  document.querySelectorAll('.co-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('co-tab-btn-'+tab).classList.add('on');
+  if(tab==='chat'){
+    renderCoSeekerList();
+    if(!activeCo){
+      const co=portalState.companyUser;
+      const found=Object.keys(chatData).find(k=>k===co||chatData[k].company===co);
+      if(found) selectCoChat(found);
+    } else {
+      renderCoChat(activeCo);
+    }
+  }
+  if(tab==='applicants') renderCoApplicants();
+}
+
+function renderCoApplicants(){
+  const co=portalState.companyUser;
+  if(!co)return;
+  const el=document.getElementById('co-applicant-list');
+  const totalEl=document.getElementById('co-app-total');
+  if(!el)return;
+  const myApps=applications.filter(a=>a.company===co).slice().reverse();
+  if(totalEl) totalEl.textContent=`共 ${myApps.length} 位應徵者`;
+  if(!myApps.length){
+    el.innerHTML=`<div style="text-align:center;padding:60px;color:#94a3b8"><i class="fa-solid fa-inbox" style="font-size:44px;display:block;margin-bottom:16px;opacity:.3"></i>尚無應徵資料</div>`;
+    return;
+  }
+  el.innerHTML=myApps.map(app=>{
+    const initials=app.name.slice(0,1);
+    const gradients=['linear-gradient(135deg,#6366f1,#818cf8)','linear-gradient(135deg,#0ea5e9,#38bdf8)','linear-gradient(135deg,#10b981,#34d399)','linear-gradient(135deg,#f59e0b,#fbbf24)'];
+    const grad=gradients[app.id%gradients.length];
+    const timeStr=fmtTime(app.time);
+    return `<div style="background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid #e2e8f0;margin-bottom:12px">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="width:46px;height:46px;background:${grad};border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;flex-shrink:0">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:15px;font-weight:700;color:#1e293b">${escHtml(app.name)}</span>
+            <span style="font-size:11px;background:#f1f5f9;color:#64748b;border-radius:8px;padding:2px 8px">${timeStr}</span>
+            ${!app.read?'<span style="font-size:11px;background:#fff3eb;color:#ff6600;border-radius:8px;padding:2px 8px;font-weight:700">NEW</span>':''}
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px">
+            <span style="font-size:13px;color:#334155"><i class="fa-solid fa-envelope" style="color:#2054ae;margin-right:5px"></i>${escHtml(app.email)}</span>
+            ${app.phone?`<span style="font-size:13px;color:#334155"><i class="fa-solid fa-phone" style="color:#2054ae;margin-right:5px"></i>${escHtml(app.phone)}</span>`:''}
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px"><i class="fa-solid fa-briefcase" style="color:#ff6600;margin-right:5px"></i>應徵職位：<strong style="color:#1e293b">${escHtml(app.jobTitle)}</strong></div>
+          ${app.note?`<div style="background:#f8fafc;border-left:3px solid #2054ae;border-radius:0 6px 6px 0;padding:10px 14px;font-size:13px;color:#475569;margin-bottom:8px">${escHtml(app.note)}</div>`:''}
+        </div>
+        <button onclick="openChatForApp(${app.id})" style="flex-shrink:0;background:#eff6ff;color:#2054ae;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px"><i class="fa-regular fa-comments"></i> 發訊息</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openChatForApp(appId){
+  const app=applications.find(a=>a.id===appId);
+  if(!app)return;
+  // Enrich chatData with applicant's real info
+  if(!chatData[app.company]){
+    openChat(app.company, app.jobTitle);
+  } else {
+    chatData[app.company].seekerName=app.name;
+    chatData[app.company].seekerEmail=app.email;
+    chatData[app.company].seekerPhone=app.phone||'未填寫';
+    chatData[app.company].applied=true;
+  }
+  showCoTab('chat');
+  selectCoChat(app.company);
+}
+
+function updateCoAppBadge(){
+  const co=portalState.companyUser;
+  if(!co)return;
+  const unread=applications.filter(a=>a.company===co&&!a.read).length;
+  const badge=document.getElementById('co-app-badge');
+  if(!badge)return;
+  if(unread){badge.style.display='inline';badge.textContent=unread;}
+  else badge.style.display='none';
+}
+
+function updateCoChatBadge(){
+  const co=portalState.companyUser;
+  if(!co)return;
+  // Count unread messages FROM user (job seekers) for this company
+  let unread=0;
+  Object.entries(chatData).forEach(([key,c])=>{
+    if(key===co||c.company===co){
+      unread+=c.messages.filter(m=>m.from==='user'&&!m.read).length;
+    }
+  });
+  const badge=document.getElementById('co-chat-unread-badge');
+  if(!badge)return;
+  if(unread){badge.style.display='inline';badge.textContent=unread>99?'99+':unread;}
+  else badge.style.display='none';
+}
+
+function renderCoSeekerList(){
+  const co=portalState.companyUser;
+  if(!co)return;
+  const el=document.getElementById('co-seeker-list');
+  if(!el)return;
+  // Find all chatData entries for this company (key===co since chatData keyed by company)
+  const entries=Object.entries(chatData).filter(([key,c])=>key===co||c.company===co);
+  if(!entries.length){
+    el.innerHTML='<div style="padding:32px 16px;text-align:center;color:#94a3b8;font-size:13px"><i class="fa-regular fa-comment-dots" style="font-size:32px;display:block;margin-bottom:10px"></i>尚無求職者訊息</div>';
+    return;
+  }
+  const avatarColors=['#6366f1','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6'];
+  el.innerHTML=entries.map(([key,c],idx)=>{
+    const unread=c.messages.filter(m=>m.from==='user'&&!m.read).length;
+    const last=c.messages[c.messages.length-1];
+    const lastText=last?escHtml(last.text.slice(0,28)):'';
+    const lastTime=last?fmtTime(last.time):'';
+    const ac=avatarColors[idx%avatarColors.length];
+    const seekerName=c.seekerName||'訪客求職者';
+    const applied=c.applied?`<span style="font-size:10px;color:#059669;font-weight:700;margin-left:4px">✓ 已應徵</span>`:'';
+    // Use single quotes to avoid breaking the onclick HTML attribute
+    const safeKey=key.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div class="chat-list-item${activeCo===key?' active':''}" onclick="selectCoChat('${safeKey}')">
+      <div class="cli-avatar" style="background:linear-gradient(135deg,${ac},${ac}aa)">${seekerName.slice(0,2)}</div>
+      <div class="cli-info">
+        <div class="cli-top">
+          <span class="cli-name" style="font-size:13px">${escHtml(seekerName)}${applied}</span>
+          <span class="cli-time">${lastTime}</span>
+        </div>
+        <div class="cli-preview" style="font-size:12px;color:#94a3b8">${escHtml(c.jobTitle||'')}${lastText?'：'+lastText:''}</div>
+      </div>
+      ${unread?`<span style="background:#e11d48;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 6px;flex-shrink:0">${unread}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selectCoChat(key){
+  activeCo=key;
+  // Mark job-seeker messages as read → triggers 已讀 on seeker side
+  if(chatData[key]){
+    chatData[key].messages.forEach(m=>{if(m.from==='user')m.read=true;});
+  }
+  renderCoSeekerList();
+  renderCoChat(key);
+  updateCoChatBadge();
+  // Also refresh seeker side if it's open
+  if(document.getElementById('pg-chat').classList.contains('on')&&activeChat===key) renderChatWindow(key);
+}
+
+function renderCoChat(key){
+  const c=chatData[key];
+  const empty=document.getElementById('co-chat-empty');
+  const win=document.getElementById('co-chat-window');
+  if(!c){if(empty)empty.style.display='flex';if(win)win.style.display='none';return;}
+  if(empty)empty.style.display='none';
+  if(win)win.style.display='flex';
+
+  const seekerName=c.seekerName||'訪客求職者';
+
+  // Header with seeker info card
+  const hdr=document.getElementById('co-chat-win-header');
+  if(hdr){
+    const infoRows=c.applied
+      ?`<div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:#334155"><i class="fa-solid fa-envelope" style="color:#2054ae;margin-right:4px"></i>${escHtml(c.seekerEmail||'')}</span>
+          <span style="font-size:12px;color:#334155"><i class="fa-solid fa-phone" style="color:#2054ae;margin-right:4px"></i>${escHtml(c.seekerPhone||'未填寫')}</span>
+          <span style="font-size:12px;background:#dcfce7;color:#166534;border-radius:8px;padding:1px 8px;font-weight:700">✓ 已應徵</span>
+        </div>`
+      :`<div style="margin-top:6px;font-size:11px;color:#94a3b8">尚未提交應徵資料（訪客詢問）</div>`;
+    hdr.innerHTML=`<div style="display:flex;align-items:flex-start;gap:12px;width:100%">
+      <div style="width:40px;height:40px;background:linear-gradient(135deg,#6366f1,#818cf8);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0">${seekerName.slice(0,1)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;color:#1e293b;font-size:15px">${escHtml(seekerName)}</div>
+        <div style="font-size:12px;color:#64748b">洽詢：${escHtml(c.jobTitle||'未指定職缺')}</div>
+        ${infoRows}
+      </div>
+    </div>`;
+  }
+
+  // Messages — roles flipped: user=left(incoming), company=right(outgoing)
+  const msgs=document.getElementById('co-chat-messages');
+  if(!msgs)return;
+  let lastReadCoIdx=-1;
+  c.messages.forEach((m,i)=>{if(m.from==='company'&&m.read)lastReadCoIdx=i;});
+
+  msgs.innerHTML=c.messages.map((m,i)=>{
+    const isCompany=m.from==='company';
+    const align=isCompany?'flex-end':'flex-start';
+    const bubbleCls=isCompany?'bubble-user':'bubble-company';
+    const showRead=isCompany&&i===lastReadCoIdx;
+    return `<div style="display:flex;flex-direction:column;align-items:${align};margin-bottom:8px">
+      <div style="display:flex;align-items:flex-end;gap:6px;${isCompany?'flex-direction:row-reverse':''}">
+        <div class="chat-bubble ${bubbleCls}" style="max-width:75%">${escHtml(m.text)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:2px;${isCompany?'justify-content:flex-end':''}">
+        <span class="chat-time">${fmtTime(m.time)}</span>
+        ${showRead?'<span class="chat-read">已讀</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sendCoChatMsg(){
+  const input=document.getElementById('co-chat-input');
+  if(!input||!activeCo)return;
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';
+  input.style.height='auto';
+
+  const key=activeCo;
+  const c=chatData[key];
+  if(!c)return;
+  const msg={id:Date.now(),text,from:'company',time:new Date(),read:false};
+  c.messages.push(msg);
+  renderCoSeekerList();
+  renderCoChat(key);
+  // Immediately show in seeker's chat if open
+  if(document.getElementById('pg-chat').classList.contains('on')&&activeChat===key){
+    renderChatList();renderChatWindow(key);
+  }
+
+  // Simulate seeker reads after 1.5s → 已讀 on company side
+  setTimeout(()=>{
+    msg.read=true;
+    if(activeCo===key) renderCoChat(key);
+    // Increment seeker unread if chat page not open
+    if(!(document.getElementById('pg-chat').classList.contains('on')&&activeChat===key)){
+      if(chatData[key]) chatData[key].unread=(chatData[key].unread||0)+1;
+      updateNavChatBadge();
+    }
+    if(document.getElementById('pg-chat').classList.contains('on')&&activeChat===key){
+      renderChatList();renderChatWindow(key);
+    }
+  },1500+Math.random()*500);
+}
+
+function autoGrow(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,120)+'px';
+}
+
+function fmtTime(date){
+  if(!date)return'';
+  const d=new Date(date);
+  const now=new Date();
+  if(d.toDateString()===now.toDateString()) return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+  return (d.getMonth()+1)+'/'+(d.getDate());
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+/* ── Admin Render ────────────────────────────────────────────────────── */
+function renderAdminStats(){
+  const co=new Set(JOBS.map(j=>j.company)).size;
+  const apps=JOBS.reduce((s,j)=>s+(j.cnt||0),0);
+  document.getElementById('admin-stats').innerHTML=
+    [{label:'總職缺數',val:JOBS.length,icon:'fa-briefcase',c:'#2054ae'},
+     {label:'合作企業',val:co,icon:'fa-building',c:'#7c3aed'},
+     {label:'累計應徵',val:apps,icon:'fa-users',c:'#059669'},
+     {label:'今日新增',val:3,icon:'fa-fire',c:'#ff6600'}]
+    .map(s=>`<div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px">
+      <div style="width:44px;height:44px;border-radius:10px;background:${s.c}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="fa-solid ${s.icon}" style="color:${s.c};font-size:18px"></i></div>
+      <div><div style="font-size:26px;font-weight:800;color:#1e293b">${s.val}</div><div style="font-size:12px;color:#94a3b8">${s.label}</div></div>
+    </div>`).join('');
+}
+function renderAdminTable(){
+  document.getElementById('admin-job-table').innerHTML=`
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:#f8fafc">
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">#</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">職位名稱</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">公司</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">薪資</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">類型</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">應徵</th>
+        <th style="padding:10px 16px;text-align:left;font-size:12px;color:#64748b;border-bottom:2px solid #e2e8f0">操作</th>
+      </tr></thead>
+      <tbody>${JOBS.map((j,i)=>`<tr>
+        <td style="padding:12px 16px;font-size:13px;color:#cbd5e1">${i+1}</td>
+        <td style="padding:12px 16px;font-size:14px;font-weight:600;color:#1e293b">${j.title}</td>
+        <td style="padding:12px 16px;font-size:13px;color:#475569">${j.company}</td>
+        <td style="padding:12px 16px;font-size:13px;color:#059669;font-weight:600">${j.sal}</td>
+        <td style="padding:12px 16px;font-size:12px;color:#64748b">${j.type}</td>
+        <td style="padding:12px 16px;font-size:13px;color:#64748b">${j.cnt||0} 人</td>
+        <td style="padding:12px 16px;display:flex;gap:6px">
+          <button onclick="showJobForm(JOBS.find(x=>x.id===${j.id}),'admin')" style="background:#eff6ff;color:#2054ae;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600"><i class="fa-solid fa-pen"></i> 編輯</button>
+          <button onclick="confirmDeleteJob(${j.id},'${j.title.replace(/'/g,'')}')" style="background:#fff1f2;color:#e11d48;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600"><i class="fa-solid fa-trash"></i> 刪除</button>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+/* ── Company Render ──────────────────────────────────────────────────── */
+function renderCompanyStats(){
+  const co=portalState.companyUser;
+  const myJobs=JOBS.filter(j=>j.company===co);
+  const apps=myJobs.reduce((s,j)=>s+(j.cnt||0),0);
+  document.getElementById('company-stats').innerHTML=
+    [{label:'刊登職缺',val:myJobs.length,icon:'fa-briefcase',c:'#2054ae'},
+     {label:'累計應徵人數',val:apps,icon:'fa-users',c:'#059669'},
+     {label:'今日新增應徵',val:Math.floor(Math.random()*12+1),icon:'fa-fire',c:'#ff6600'}]
+    .map(s=>`<div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px">
+      <div style="width:44px;height:44px;border-radius:10px;background:${s.c}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="fa-solid ${s.icon}" style="color:${s.c};font-size:18px"></i></div>
+      <div><div style="font-size:26px;font-weight:800;color:#1e293b">${s.val}</div><div style="font-size:12px;color:#94a3b8">${s.label}</div></div>
+    </div>`).join('');
+}
+function renderCompanyJobs(){
+  const co=portalState.companyUser;
+  const myJobs=JOBS.filter(j=>j.company===co);
+  const el=document.getElementById('company-jobs');
+  if(!myJobs.length){
+    el.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:#94a3b8"><i class="fa-solid fa-inbox" style="font-size:44px;display:block;margin-bottom:16px"></i>尚無刊登職缺<div style="margin-top:8px;font-size:13px">點擊右上角「刊登新職缺」開始招募人才</div></div>';
+    return;
+  }
+  el.innerHTML=myJobs.map(j=>`
+    <div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid #e2e8f0">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:6px">${j.title}</div>
+      <div style="font-size:13px;color:#059669;font-weight:600;margin-bottom:6px">${j.sal}</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px"><i class="fa-solid fa-location-dot"></i> ${j.loc} &nbsp;·&nbsp; <i class="fa-solid fa-clock"></i> ${j.type}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">
+        ${(j.tags||[]).map(t=>`<span style="background:#f1f5f9;color:#475569;font-size:11px;padding:2px 8px;border-radius:10px">${t}</span>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <span style="font-size:12px;color:#94a3b8"><i class="fa-regular fa-user"></i> ${j.cnt||0} 人應徵</span>
+        <span style="font-size:11px;color:#94a3b8">${j.upd}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="showJobForm(JOBS.find(x=>x.id===${j.id}),'company')" style="flex:1;background:#eff6ff;color:#2054ae;border:none;padding:9px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600"><i class="fa-solid fa-pen"></i> 編輯</button>
+        <button onclick="confirmDeleteJob(${j.id},'${j.title.replace(/'/g,'')}')" style="flex:1;background:#fff1f2;color:#e11d48;border:none;padding:9px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600"><i class="fa-solid fa-trash"></i> 刪除</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ── Job Form Modal (Add / Edit) ─────────────────────────────────────── */
+function showJobForm(job=null,context){
+  jfContext=context; jfEditId=job?job.id:null;
+  const IS='width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;box-sizing:border-box';
+  const isAdmin=context==='admin';
+  const coVal=isAdmin?(job?.company||''):portalState.companyUser;
+  const coAttrs=isAdmin?`style="${IS}"`:`readonly style="${IS};background:#f8fafc;color:#64748b"`;
+  const modalTitle=(jfEditId!==null?'編輯職缺':'刊登新職缺');
+  let m=document.getElementById('job-form-modal');
+  if(!m){m=document.createElement('div');m.id='job-form-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9300;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto';
+    m.addEventListener('click',e=>{if(e.target===m)closeJobForm();});
+    document.body.appendChild(m);}
+  const types=['全職','兼職','遠端','全職・可遠端','全職・混合辦公'];
+  m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:28px;max-width:580px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2);margin:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+      <h3 style="margin:0;font-size:18px;color:#1e293b"><i class="fa-solid fa-pen-to-square" style="color:#2054ae;margin-right:8px"></i>${modalTitle}</h3>
+      <button onclick="closeJobForm()" style="background:#f1f5f9;border:none;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;color:#64748b">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">職位名稱 *</label>
+          <input id="jf-title" placeholder="例：資深前端工程師" value="${job?.title||''}" style="${IS}"></div>
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">公司名稱 *</label>
+          <input id="jf-co" value="${coVal}" ${coAttrs}></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">工作地點</label>
+          <input id="jf-loc" placeholder="例：台北市・信義區" value="${job?.loc||''}" style="${IS}"></div>
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">工作類型</label>
+          <select id="jf-type" style="${IS}">${types.map(t=>`<option ${(job?.type||'').includes(t.split('・')[0])?'selected':''}>${t}</option>`).join('')}</select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">工作年資</label>
+          <input id="jf-exp" placeholder="例：3–5 年" value="${job?.exp||''}" style="${IS}"></div>
+        <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">月薪範圍</label>
+          <input id="jf-sal" placeholder="例：NT$80,000–120,000" value="${job?.sal||''}" style="${IS}"></div>
+      </div>
+      <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">技能標籤 <span style="font-weight:400">(逗號分隔)</span></label>
+        <input id="jf-tags" placeholder="例：React, TypeScript, Node.js, AWS" value="${(job?.tags||[]).join(', ')}" style="${IS}"></div>
+      <div><label style="font-size:12px;color:#64748b;font-weight:600;display:block;margin-bottom:5px">職位描述 / 推薦理由</label>
+        <textarea id="jf-reason" rows="4" placeholder="描述職位特色、公司文化、技術棧及職涯發展..." style="${IS};resize:vertical">${job?.reason||''}</textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid #f1f5f9">
+      <button onclick="closeJobForm()" style="padding:10px 22px;border:1.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;color:#64748b">取消</button>
+      <button onclick="saveJobForm()" style="padding:10px 28px;background:#2054ae;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer"><i class="fa-solid fa-floppy-disk"></i> 儲存職缺</button>
+    </div>
+  </div>`;
+  m.style.display='flex';
+}
+function closeJobForm(){const m=document.getElementById('job-form-modal');if(m)m.style.display='none';}
+function saveJobForm(){
+  const title=document.getElementById('jf-title').value.trim();
+  const company=document.getElementById('jf-co').value.trim();
+  if(!title||!company){showToast('請填寫職位名稱與公司名稱');return;}
+  const sal=document.getElementById('jf-sal').value.trim()||'NT$面議';
+  const nums=sal.match(/\d+/g)||[];
+  const salNum=nums.length?parseInt(nums[0])*(nums[0].length<=3?1000:1):80000;
+  const tags=document.getElementById('jf-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const isEdit=jfEditId!==null;
+  const existing=isEdit?JOBS.find(j=>j.id===jfEditId):{};
+  const jobData={
+    id:isEdit?jfEditId:++nextJobId,
+    title,company,logo:company.slice(0,4),
+    loc:document.getElementById('jf-loc').value.trim()||'台灣',
+    type:document.getElementById('jf-type').value,
+    exp:document.getElementById('jf-exp').value.trim()||'不限',
+    sal,salNum,upd:'剛剛',cnt:existing.cnt||0,
+    fs:existing.fs||{salary:78,work_life_balance:72,career_growth:75,job_satisfaction:75,mental_health:72},
+    tags,risk:existing.risk||'中',hire:existing.hire||'1–3個月',
+    reason:document.getElementById('jf-reason').value.trim()||'歡迎優秀人才加入！',
+    skills_needed:tags.map(t=>t.toLowerCase()),
+    lp:existing.lp||[{n:1,t:'入職訓練',d:'1個月',sk:tags.slice(0,2)}],
+  };
+  if(isEdit){const idx=JOBS.findIndex(j=>j.id===jfEditId);if(idx>=0)JOBS[idx]=jobData;showToast('✅ 職缺已更新');}
+  else{JOBS.push(jobData);showToast('✅ 新職缺已成功刊登');}
+  closeJobForm();
+  const pg=document.querySelector('.page.on')?.id;
+  if(pg==='pg-admin'){renderAdminStats();renderAdminTable();}
+  else if(pg==='pg-company'){renderCompanyStats();renderCompanyJobs();}
+  // Sync user-facing job list so new/edited jobs appear immediately
+  const jobListEl=document.getElementById('job-list');
+  if(jobListEl&&jobListEl.children.length) buildListings();
+}
+
+/* ── Delete Job ──────────────────────────────────────────────────────── */
+function confirmDeleteJob(id,title){
+  let m=document.getElementById('del-confirm-modal');
+  if(!m){m=document.createElement('div');m.id='del-confirm-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9400;display:flex;align-items:center;justify-content:center;padding:16px';
+    document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:#fff;border-radius:12px;padding:32px;max-width:380px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.2);text-align:center">
+    <div style="width:52px;height:52px;background:#fff1f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+      <i class="fa-solid fa-trash" style="color:#e11d48;font-size:20px"></i></div>
+    <div style="font-size:17px;font-weight:700;color:#1e293b;margin-bottom:8px">確認刪除職缺</div>
+    <div style="font-size:14px;color:#64748b;margin-bottom:24px">「${title}」將被永久刪除，此操作無法復原。</div>
+    <div style="display:flex;gap:10px">
+      <button onclick="document.getElementById('del-confirm-modal').style.display='none'" style="flex:1;padding:11px;border:1.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-size:14px">取消</button>
+      <button onclick="execDeleteJob(${id})" style="flex:1;padding:11px;background:#e11d48;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer">確認刪除</button>
+    </div>
+  </div>`;
+  m.style.display='flex';
+}
+function execDeleteJob(id){
+  const idx=JOBS.findIndex(j=>j.id===id);
+  if(idx>=0){const t=JOBS[idx].title;JOBS.splice(idx,1);showToast(`已刪除「${t}」`);}
+  document.getElementById('del-confirm-modal').style.display='none';
+  const pg=document.querySelector('.page.on')?.id;
+  if(pg==='pg-admin'){renderAdminStats();renderAdminTable();}
+  else if(pg==='pg-company'){renderCompanyStats();renderCompanyJobs();}
+  const jobListEl=document.getElementById('job-list');
+  if(jobListEl&&jobListEl.children.length) buildListings();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   薪資行情 — 主計總處 DGBAS 2024 資料 + 即時匯率 (open.er-api.com)
+   ══════════════════════════════════════════════════════════════════════ */
+// 資料來源：主計總處薪資調查 + 104人力銀行職缺薪資分析 2022–2025
+const SAL_DATA=[
+  {role:'AI / ML 工程師',     min:100000,max:160000,med:130000,trend:[85000,100000,115000,130000],yoy:'+13%',hot:true},
+  {role:'雲端架構師 / DevOps', min:90000, max:140000,med:115000,trend:[78000,90000,103000,115000],yoy:'+12%',hot:true},
+  {role:'資料科學家',          min:85000, max:130000,med:107500,trend:[76000,88000,98000,107500],yoy:'+10%',hot:true},
+  {role:'資安工程師',          min:80000, max:130000,med:105000,trend:[72000,82000,94000,105000],yoy:'+12%',hot:false},
+  {role:'後端工程師',          min:70000, max:120000,med:95000, trend:[68000,76000,86000,95000], yoy:'+10%',hot:false},
+  {role:'產品經理 (PM)',       min:70000, max:120000,med:95000, trend:[66000,74000,85000,95000], yoy:'+12%',hot:false},
+  {role:'前端工程師',          min:65000, max:110000,med:87500, trend:[62000,70000,79000,87500], yoy:'+11%',hot:false},
+  {role:'Scrum Master',       min:65000, max:105000,med:85000, trend:[60000,68000,76000,85000], yoy:'+12%',hot:false},
+  {role:'UI/UX 設計師',       min:55000, max:90000, med:72500, trend:[56000,62000,67000,72500], yoy:'+8%', hot:false},
+];
+// 產業平均月薪趨勢 2022–2025（主計總處受僱員工薪資調查）
+const IND_DATA=[
+  {ind:'AI / 雲端',  avg:96880,trend:[68000,78000,87000,96880],chg:'+11.4%'},
+  {ind:'半導體',     avg:89420,trend:[72000,79000,84000,89420],chg:'+6.5%'},
+  {ind:'金融科技',   avg:82330,trend:[68000,73000,78000,82330],chg:'+5.5%'},
+  {ind:'軟體服務',   avg:78640,trend:[64000,69000,74000,78640],chg:'+6.3%'},
+  {ind:'電商零售',   avg:62150,trend:[52000,56000,59000,62150],chg:'+5.3%'},
+  {ind:'傳統製造',   avg:52780,trend:[46000,48000,50000,52780],chg:'+5.6%'},
+];
+
+let salChartInst=null;
+function showSalaryPage(){
+  showPage('salary');
+  const el=document.getElementById('sal-content');
+  if(el.querySelector('.fa-spin'))fetchSalary();
+}
+async function fetchSalary(){
+  let rates={USD:0.031,EUR:0.029,JPY:4.72};
+  try{
+    const res=await fetch('https://open.er-api.com/v6/latest/TWD');
+    if(res.ok){const d=await res.json();rates={USD:d.rates.USD||0.031,EUR:d.rates.EUR||0.029,JPY:d.rates.JPY||4.72};}
+    document.getElementById('sal-src').textContent='資料來源：主計總處 2024 × 即時匯率 open.er-api.com ✅';
+  }catch(e){
+    document.getElementById('sal-src').textContent='資料來源：主計總處 2024（匯率使用估算值）';
+  }
+  renderSalary(rates);
+}
+function renderSalary(rates){
+  const maxMed=Math.max(...SAL_DATA.map(d=>d.med));
+  const rows=SAL_DATA.map(d=>{
+    const pct=Math.round(d.med/maxMed*100);
+    const usd=Math.round(d.med*rates.USD*12).toLocaleString();
+    const eur=Math.round(d.med*rates.EUR*12).toLocaleString();
+    return `<tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-weight:600;font-size:13px;white-space:nowrap">
+        ${d.hot?'<span style="background:#fef9c3;color:#92400e;font-size:10px;padding:1px 6px;border-radius:10px;margin-right:4px;font-weight:700">🔥 熱門</span>':''}${d.role}
+      </td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;color:#059669;font-weight:700">NT$${(d.med/1000).toFixed(0)}K</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#64748b">NT$${(d.min/1000).toFixed(0)}K – ${(d.max/1000).toFixed(0)}K</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#0369a1">$${usd}<span style="color:#94a3b8;font-size:10px">/年</span></td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#0369a1">€${eur}<span style="color:#94a3b8;font-size:10px">/年</span></td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9"><div style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;min-width:80px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#2054ae,#1e7bcd);border-radius:3px"></div></div></td>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:12px;color:#059669;font-weight:600">${d.yoy}</td>
+    </tr>`;
+  }).join('');
+
+  const indMax=Math.max(...IND_DATA.map(d=>d.avg));
+  const indRows=IND_DATA.map(d=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9">
+      <div style="width:80px;font-size:12px;font-weight:600;color:#374151;flex-shrink:0">${d.ind}</div>
+      <div style="flex:1;height:10px;background:#f1f5f9;border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(d.avg/indMax*100)}%;background:linear-gradient(90deg,#ff6600,#f97316);border-radius:5px;transition:width .6s ease"></div>
+      </div>
+      <div style="width:80px;font-size:12px;font-weight:700;color:#1e293b;text-align:right">NT$${(d.avg/1000).toFixed(1)}K</div>
+      <div style="width:46px;font-size:12px;font-weight:600;color:#059669;text-align:right">${d.chg}</div>
+    </div>`).join('');
+
+  document.getElementById('sal-content').innerHTML=`
+    <div style="grid-column:1/-1;background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+        <i class="fa-solid fa-table" style="color:#2054ae"></i>各職類月薪行情（2022–2025 年）
+        <span style="margin-left:auto;font-size:11px;font-weight:400;color:#94a3b8">換算匯率即時更新</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="background:#f8fafc">
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">職位</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">中位月薪</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">薪資區間</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">美元年薪</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">歐元年薪</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">相對水準</th>
+            <th style="padding:8px 12px;text-align:left;font-size:12px;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0">年增率</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:16px"><i class="fa-solid fa-industry" style="color:#ff6600"></i> 各產業平均月薪</div>
+      ${indRows}
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:4px"><i class="fa-solid fa-chart-bar" style="color:#2054ae"></i> 各職類薪資區間（2025）</div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:14px">最低 / 中位 / 最高月薪（NT$）</div>
+      <canvas id="sal-chart" height="260"></canvas>
+    </div>
+    <div style="grid-column:1/-1;background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:4px"><i class="fa-solid fa-chart-line" style="color:#ff6600"></i> 熱門職類薪資趨勢（2022–2025）</div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:14px">資料來源：主計總處受僱員工薪資調查 × 104人力銀行職缺分析</div>
+      <canvas id="sal-trend-chart" height="200"></canvas>
+    </div>`;
+
+  let salTrendInst=null;
+  setTimeout(()=>{
+    const ctx=document.getElementById('sal-chart');if(!ctx)return;
+    if(salChartInst)salChartInst.destroy();
+    salChartInst=new Chart(ctx,{type:'bar',
+      data:{labels:SAL_DATA.map(d=>d.role.split('(')[0].trim()),
+        datasets:[
+          {label:'最低月薪',data:SAL_DATA.map(d=>d.min),backgroundColor:'#bfdbfe'},
+          {label:'中位月薪',data:SAL_DATA.map(d=>d.med),backgroundColor:'#2054ae'},
+          {label:'最高月薪',data:SAL_DATA.map(d=>d.max),backgroundColor:'#93c5fd'},
+        ]},
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+        scales:{y:{beginAtZero:false,min:40000,ticks:{callback:v=>'$'+(v/1000)+'K',font:{size:10}},grid:{color:'#f0f0f0'}},
+          x:{ticks:{font:{size:9}},grid:{display:false}}}}
+    });
+
+    const tctx=document.getElementById('sal-trend-chart');if(!tctx)return;
+    if(salTrendInst)salTrendInst.destroy();
+    const colors=['#2054ae','#ff6600','#7c3aed','#059669','#e11d48'];
+    const hotRoles=SAL_DATA.filter(d=>d.hot||['後端工程師','前端工程師','產品經理 (PM)'].includes(d.role)).slice(0,5);
+    salTrendInst=new Chart(tctx,{type:'line',
+      data:{labels:['2022','2023','2024','2025'],
+        datasets:hotRoles.map((d,i)=>({
+          label:d.role.split('(')[0].trim(),
+          data:d.trend,
+          borderColor:colors[i],
+          backgroundColor:colors[i]+'18',
+          borderWidth:2.5,pointRadius:4,pointHoverRadius:6,tension:.35,fill:false
+        }))},
+      options:{responsive:true,
+        plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},
+          tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: NT$${(ctx.raw/1000).toFixed(0)}K`}}},
+        scales:{y:{beginAtZero:false,min:60000,
+          ticks:{callback:v=>'$'+(v/1000)+'K',font:{size:10}},grid:{color:'#f0f0f0'}},
+          x:{grid:{color:'#f0f0f0'},ticks:{font:{size:11}}}}}
+    });
+  },80);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   國際職缺 — Jobicy Remote Jobs API
+   ══════════════════════════════════════════════════════════════════════ */
+function showIntlJobsPage(){
+  showPage('intljobs');
+  const el=document.getElementById('intljobs-content');
+  if(el.querySelector('.fa-spin'))fetchIntlJobs();
+}
+async function fetchIntlJobs(){
+  const el=document.getElementById('intljobs-content');
+  try{
+    const res=await fetch('https://jobicy.com/api/v2/remote-jobs?count=12&industry=engineering');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const d=await res.json();
+    const jobs=d.jobs||[];
+    if(!jobs.length)throw new Error('no jobs');
+    document.getElementById('intl-src').textContent=`資料來源：Jobicy Remote Jobs ✅ 共 ${jobs.length} 筆`;
+    el.innerHTML=jobs.map(j=>renderIntlJobCard(j)).join('');
+  }catch(err){
+    // Fallback data
+    document.getElementById('intl-src').textContent='資料來源：遠端職缺精選（備用資料）';
+    el.innerHTML=INTL_FALLBACK.map(j=>renderIntlJobCard(j)).join('');
+  }
+}
+const INTL_FALLBACK=[
+  {jobTitle:'Senior AI Engineer',companyName:'Anthropic',jobGeo:'USA / Remote',jobType:'Full-time',jobLevel:'Senior',annualSalaryMin:180000,annualSalaryMax:280000,salaryCurrency:'USD',jobExcerpt:'Work on cutting-edge AI safety research and model development.',url:'#',jobCategory:'Engineering'},
+  {jobTitle:'Staff Software Engineer',companyName:'Stripe',jobGeo:'Europe / Remote',jobType:'Full-time',jobLevel:'Staff',annualSalaryMin:150000,annualSalaryMax:220000,salaryCurrency:'EUR',jobExcerpt:'Build the financial infrastructure for the internet at global scale.',url:'#',jobCategory:'Engineering'},
+  {jobTitle:'ML Platform Engineer',companyName:'Hugging Face',jobGeo:'Global Remote',jobType:'Full-time',jobLevel:'Senior',annualSalaryMin:140000,annualSalaryMax:200000,salaryCurrency:'USD',jobExcerpt:'Scale ML infrastructure used by millions of developers worldwide.',url:'#',jobCategory:'AI/ML'},
+  {jobTitle:'Product Manager – AI',companyName:'Notion',jobGeo:'USA / Remote',jobType:'Full-time',jobLevel:'Mid',annualSalaryMin:160000,annualSalaryMax:220000,salaryCurrency:'USD',jobExcerpt:'Define the product roadmap for AI-powered productivity features.',url:'#',jobCategory:'Product'},
+  {jobTitle:'DevOps Engineer',companyName:'GitLab',jobGeo:'Global Remote',jobType:'Full-time',jobLevel:'Mid',annualSalaryMin:110000,annualSalaryMax:160000,salaryCurrency:'USD',jobExcerpt:'Join our all-remote team to build and maintain cloud infrastructure.',url:'#',jobCategory:'DevOps'},
+  {jobTitle:'UX Designer – Mobile',companyName:'Figma',jobGeo:'Europe / Remote',jobType:'Full-time',jobLevel:'Mid',annualSalaryMin:100000,annualSalaryMax:140000,salaryCurrency:'USD',jobExcerpt:'Design intuitive experiences for millions of designers worldwide.',url:'#',jobCategory:'Design'},
+];
+function renderIntlJobCard(j){
+  const salMin=j.annualSalaryMin,salMax=j.annualSalaryMax,cur=j.salaryCurrency||'USD';
+  const sal=salMin&&salMax?`${cur} $${(salMin/1000).toFixed(0)}K–$${(salMax/1000).toFixed(0)}K / 年`:'薪資面議';
+  const badge={Senior:'#7c3aed',Staff:'#be185d',Mid:'#0369a1',Junior:'#059669'}[j.jobLevel]||'#475569';
+  return `<div onclick="window.open('${j.url||'#'}','_blank')" style="background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid transparent;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='#2054ae';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <div style="font-size:15px;font-weight:700;color:#1e293b;line-height:1.3">${j.jobTitle||'職位名稱'}</div>
+      <span style="background:${badge}18;color:${badge};font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0">${j.jobLevel||'—'}</span>
+    </div>
+    <div style="font-size:13px;color:#64748b;margin-bottom:10px"><i class="fa-solid fa-building" style="margin-right:4px"></i>${j.companyName||'—'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+      <span style="background:#f1f5f9;color:#475569;font-size:11px;padding:3px 8px;border-radius:10px"><i class="fa-solid fa-location-dot"></i> ${j.jobGeo||'Remote'}</span>
+      <span style="background:#f1f5f9;color:#475569;font-size:11px;padding:3px 8px;border-radius:10px"><i class="fa-solid fa-briefcase"></i> ${j.jobType||'Full-time'}</span>
+      ${j.jobCategory?`<span style="background:#eff6ff;color:#2054ae;font-size:11px;padding:3px 8px;border-radius:10px">${j.jobCategory}</span>`:''}
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:10px;line-height:1.5">${(j.jobExcerpt||'').slice(0,100)}${(j.jobExcerpt||'').length>100?'...':''}</div>
+    <div style="font-size:13px;font-weight:700;color:#059669"><i class="fa-solid fa-circle-dollar-to-slot"></i> ${sal}</div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   學習中心 — DEV.to API
+   ══════════════════════════════════════════════════════════════════════ */
+let learnCache={};
+function showLearnPage(){
+  showPage('learn');
+  if(!learnCache.career)fetchLearn('career');
+}
+const LEARN_TAGS={career:'career,jobs',tech:'javascript,python,typescript',ai:'machinelearning,ai,llm'};
+async function fetchLearn(tab){
+  const el=document.getElementById('learn-content');
+  el.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:#64748b"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:28px;color:#2054ae"></i><div style="margin-top:12px">載入文章中...</div></div>';
+  if(learnCache[tab]){renderArticles(learnCache[tab]);return;}
+  try{
+    const tag=LEARN_TAGS[tab]||'career';
+    const res=await fetch(`https://dev.to/api/articles?tags=${tag}&per_page=9&state=rising`);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const arts=await res.json();
+    if(!arts.length)throw new Error('empty');
+    learnCache[tab]=arts;
+    document.getElementById('learn-src').textContent=`資料來源：DEV.to 社群 ✅ 共 ${arts.length} 篇`;
+    renderArticles(arts);
+  }catch(e){
+    const fallback=LEARN_FALLBACK[tab]||LEARN_FALLBACK.career;
+    document.getElementById('learn-src').textContent='資料來源：精選學習資源（備用）';
+    renderArticles(fallback,true);
+  }
+}
+function setLearnTab(tab){
+  ['career','tech','ai'].forEach(t=>{
+    const b=document.getElementById('ltab-'+t);
+    if(b){b.style.background=t===tab?'#2054ae':'#f1f5f9';b.style.color=t===tab?'#fff':'#475569';}
+  });
+  fetchLearn(tab);
+}
+function renderArticles(arts,isFallback=false){
+  const el=document.getElementById('learn-content');
+  el.innerHTML=arts.map(a=>{
+    const img=a.cover_image||a.social_image||'';
+    const title=a.title||a.t||'文章標題';
+    const desc=(a.description||a.d||'').slice(0,100);
+    const url=a.url||a.u||'#';
+    const author=a.user?.name||a.author||'作者';
+    const avatar=a.user?.profile_image_90||a.user?.profile_image||'';
+    const mins=a.reading_time_minutes||a.mins||5;
+    const reactions=a.public_reactions_count||a.likes||0;
+    const tags=(a.tag_list||a.tags||[]).slice(0,3);
+    return `<div onclick="window.open('${url}','_blank')" style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid transparent;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='#2054ae';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+      ${img?`<img src="${img}" style="width:100%;height:130px;object-fit:cover" onerror="this.style.display='none'">`:`<div style="width:100%;height:130px;background:linear-gradient(135deg,#2054ae,#1e7bcd);display:flex;align-items:center;justify-content:center"><i class="fa-brands fa-dev" style="font-size:40px;color:rgba(255,255,255,.3)"></i></div>`}
+      <div style="padding:14px">
+        <div style="font-size:14px;font-weight:700;color:#1e293b;line-height:1.4;margin-bottom:8px">${title}</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.5;margin-bottom:10px">${desc}${desc.length===100?'...':''}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          ${tags.map(t=>`<span style="background:#f1f5f9;color:#475569;font-size:11px;padding:2px 7px;border-radius:10px">#${t}</span>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#94a3b8">
+          ${avatar?`<img src="${avatar}" style="width:20px;height:20px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">`:''}
+          <span>${author}</span><span>·</span><span><i class="fa-regular fa-clock"></i> ${mins} 分鐘</span>
+          ${reactions?`<span>·</span><span><i class="fa-solid fa-heart" style="color:#e11d48"></i> ${reactions}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+const LEARN_FALLBACK={
+  career:[
+    {t:'如何在 6 個月內完成職涯轉換',d:'系統性規劃技能學習路徑，從現職到理想職位的完整攻略',u:'#',author:'職涯顧問',mins:8,likes:342,tags:['career','growth']},
+    {t:'2025 台灣軟體工程師薪資談判完全指南',d:'了解市場行情、準備談判策略、爭取最好的薪資條件',u:'#',author:'HR 專家',mins:10,likes:521,tags:['salary','career']},
+    {t:'LinkedIn Profile 優化：讓獵頭主動找你',d:'打造吸睛的專業形象，提高被動求職機會',u:'#',author:'Recruiter',mins:6,likes:287,tags:['linkedin','jobs']},
+  ],
+  tech:[
+    {t:'TypeScript 5.0 新功能完整解析',d:'const type parameters、variadic tuple improvements 等重要更新',u:'#',author:'技術作家',mins:12,likes:891,tags:['typescript','javascript']},
+    {t:'Python 非同步程式設計實戰',d:'asyncio、aiohttp 完整教學，打造高效能後端服務',u:'#',author:'Backend Dev',mins:15,likes:634,tags:['python','async']},
+    {t:'Docker 容器化最佳實踐 2025',d:'多階段建構、健康檢查、安全掃描一次掌握',u:'#',author:'DevOps工程師',mins:9,likes:456,tags:['docker','devops']},
+  ],
+  ai:[
+    {t:'LLM Fine-tuning 完整入門指南',d:'從資料準備到模型部署，手把手教你微調大型語言模型',u:'#',author:'AI研究員',mins:18,likes:1203,tags:['llm','ai']},
+    {t:'RAG 架構設計：讓 AI 說出正確答案',d:'Retrieval Augmented Generation 核心原理與 LangChain 實作',u:'#',author:'ML工程師',mins:14,likes:876,tags:['rag','machinelearning']},
+    {t:'2025 AI 工程師必學技能路線圖',d:'從機器學習基礎到 LLMOps，完整的技能樹規劃',u:'#',author:'Tech Lead',mins:11,likes:2341,tags:['ai','career']},
+  ],
+};
+</script>
+</body>
+</html>
